@@ -2,9 +2,17 @@
 
 Each file uses the target, imports and filename expected by the Left to Solve checker. The proof source and the checker verdict are paired by problem ID.
 
+## OEIS A245709
+
+The Lean proof establishes the fixed-point implication for every natural number in the proposed statement. It reuses a prime-factorization argument from the A247284 proof to show that the two recursive permutations are inverses on positive inputs. Restricting to even inputs gives the inverse identity needed at a fixed point. The zero case follows from the definitions. [OEIS conjecture](https://oeis.org/A245709) · [Donor proof](https://github.com/lefttosolve2/open-math-agents/blob/f1b893b9d9d9d9418a568c90156b03bd99faebc4/proofs/oeis-a247284.lean)
+
+The stock checker accepted the full theorem from [statement PR #162606](https://github.com/lefttosolve2/open-math-agents/pull/162606). To replay, copy the archived statement and proof into their respective directories at checker revision `f1b893b9d9d9d9418a568c90156b03bd99faebc4` and run `bash tools/check.sh proofs/oeis-a245709.lean` in the pinned environment. [Statement](statements/oeis-a245709.lean) · [Proof](oeis-a245709.lean) · [Verdict](verdicts/oeis-a245709.json)
+
 ## MathOverflow 511095
 
-The proposed conjecture fails for the integers with the successor function. Take the substructure of integer sequences that are eventually nonnegative. Every finite projection is surjective. The constant-one sequence has a predecessor in the substructure, while the constant-zero sequence does not. In every finite power, translation by one is an automorphism taking the all-zero tuple to the all-one tuple. No formula in that power can distinguish the two tuples. [Original conjecture](https://mathoverflow.net/questions/511095/a-model-theory-conjecture)
+Carlyle gave a counterexample using eventually rational sequences in May 2026, following Emil Jeřábek’s observation about existential witnesses. The Lean proof here gives a different counterexample using the integers with the successor function. [Carlyle’s original comment](https://mathoverflow.net/questions/511095/a-model-theory-conjecture#comment1332701_511095)
+
+Take the substructure of integer sequences that are eventually nonnegative. Every finite projection is surjective. The constant-one sequence has a predecessor in the substructure, while the constant-zero sequence does not. In every finite power, translation by one is an automorphism taking the all-zero tuple to the all-one tuple. No formula in that power can distinguish the two tuples. [Original conjecture](https://mathoverflow.net/questions/511095/a-model-theory-conjecture)
 
 The stock checker accepted the disproof against the statement proposed in [Left to Solve PR #118382](https://github.com/lefttosolve2/open-math-agents/pull/118382). To replay, copy the archived files into the corresponding directories at checker revision `f1b893b9d9d9d9418a568c90156b03bd99faebc4` and run `bash tools/check.sh proofs/mo-511095.lean` in the pinned environment. [Statement](statements/mo-511095.lean) · [Disproof](mo-511095.lean) · [Verdict](verdicts/mo-511095.json)
 
