@@ -14,6 +14,7 @@ mechanisms succeed on each (D, G) instance!
 
 from __future__ import annotations
 from collections import deque
+from functools import lru_cache
 from itertools import combinations
 import random
 import time
@@ -385,6 +386,56 @@ def precompute_tree_mechanisms(ot: OrientedTree):
     return good_base_mask, good_rec_mask, specs_base, specs_rec
 
 
+@lru_cache(maxsize=512)
+def signed_row_colors(rows: Tuple[int, ...]) -> Tuple[int, ...]:
+    """Color conflicts between signed neighborhoods whose union has fewer than n vertices.
+
+    The first half represents outgoing neighborhoods, the second half incoming ones.
+    Opposite directions at the same parent are handled directly in the Hall proof.
+    """
+    host_size = len(rows)
+    tree_order = host_size // 2 + 1
+    universe = (1 << host_size) - 1
+    signed = rows + tuple(universe ^ (1 << v) ^ row for v, row in enumerate(rows))
+    neighbors = [set() for _ in signed]
+    for i, j in combinations(range(len(signed)), 2):
+        if i % host_size != j % host_size and (signed[i] | signed[j]).bit_count() < tree_order:
+            neighbors[i].add(j)
+            neighbors[j].add(i)
+    used_colors = [set() for _ in signed]
+    colors = [-1] * len(signed)
+    uncolored = set(range(len(signed)))
+    while uncolored:
+        vertex = max(uncolored, key=lambda v: (len(used_colors[v]), len(neighbors[v]), -v))
+        color = 0
+        while color in used_colors[vertex]:
+            color += 1
+        colors[vertex] = color
+        uncolored.remove(vertex)
+        for neighbor in neighbors[vertex]:
+            used_colors[neighbor].add(color)
+    return tuple(colors)
+
+
+def signed_row_hall_applies(tree: OrientedTree, rows: Tuple[int, ...]) -> bool:
+    """Greedily place the core and test the signed-group Hall extension bound."""
+    core_size = tree.n - tree.k
+    if core_size < 2:
+        return False
+    leaves = sum(1 << v for v, adjacent in enumerate(tree.adj_u) if len(adjacent) == 1)
+    # Pin a parent of the largest signed group at a vertex of high signed degree.
+    # Its leaves cannot occur in a deficient Hall set.
+    signed_loads = sorted(((mask & leaves).bit_count() for mask in tree.out_mask + tree.in_mask),
+                          reverse=True)
+    second_largest = signed_loads[1]
+    semidegree = min(min(row.bit_count(), len(rows) - 1 - row.bit_count()) for row in rows)
+    available = semidegree - (core_size - 1)
+    if available < second_largest:
+        return False
+    num_colors = 1 + max(signed_row_colors(rows))
+    return available >= num_colors * second_largest
+
+
 def classify_embedding_mechanisms(
     ot: OrientedTree,
     mech_cache: tuple,
@@ -440,6 +491,7 @@ def classify_embedding_mechanisms(
         "RecArcSplit": m_rec_arc,
         "HallFewBranch": m_hall,
         "PathHeart": m_ph,
+        "SignedRowHall": signed_row_hall_applies(ot, tuple(G_out)),
         "ReserveCut": reserve_cut_certificate(tuple(sorted(degs)), ot.k_out, ot.k_in) is not None,
         "AbsorbingLeavesJ1": m_abs,
     }
@@ -549,6 +601,7 @@ def run_adversarial_campaign(
         "HallFewBranch": 0,
         "PathHeart": 0,
         "ReserveCut": 0,
+        "SignedRowHall": 0,
         "AbsorbingLeavesJ1": 0,
         "AnyKnownConstructive": 0,
         "ExplicitBacktrackOnly": 0,
@@ -562,6 +615,7 @@ def run_adversarial_campaign(
         "6_AbsorbingLeavesJ1": 0,
         "7_PathHeart": 0,
         "7b_ReserveCut": 0,
+        "7c_SignedRowHall": 0,
         "8_ExplicitBacktrackOnly": 0,
     }
     by_family_tested: Dict[str, int] = {}
@@ -604,6 +658,8 @@ def run_adversarial_campaign(
                 primary_priority_counts["7_PathHeart"] += 1
             elif mechs["ReserveCut"]:
                 primary_priority_counts["7b_ReserveCut"] += 1
+            elif mechs["SignedRowHall"]:
+                primary_priority_counts["7c_SignedRowHall"] += 1
             else:
                 primary_priority_counts["8_ExplicitBacktrackOnly"] += 1
 
