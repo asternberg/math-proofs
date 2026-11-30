@@ -2,6 +2,12 @@
 
 Each file uses the target, imports and filename expected by the Left to Solve checker. The proof source and the checker verdict are paired by problem ID.
 
+## MathOverflow 50922
+
+The four-part classification covers the exceptional fibers and every remaining rational point of Ramsden’s surface. For the generic fiber, factoring the conic equation gives the parameter `t = D − b²C`. Squaring the two lift coordinates recovers the surface equation and the original projection. The rational-square tests use Mathlib’s exact rational square root. [Original question](https://mathoverflow.net/questions/50922/the-surface-x2-y2-1-x2-y2-z2) · [Statement PR #157315](https://github.com/lefttosolve2/open-math-agents/pull/157315)
+
+Replay with checker revision `f1b893b9d9d9d9418a568c90156b03bd99faebc4`, the archived statement in `statements/`, and `bash tools/check.sh proofs/mo-50922.lean`. [Statement](statements/mo-50922.lean) · [Proof](mo-50922.lean) · [Verdict](verdicts/mo-50922.json)
+
 ## OEIS A245709
 
 The Lean proof establishes the fixed-point implication for every natural number in the proposed statement. It reuses a prime-factorization argument from the A247284 proof to show that the two recursive permutations are inverses on positive inputs. Restricting to even inputs gives the inverse identity needed at a fixed point. The zero case follows from the definitions. [OEIS conjecture](https://oeis.org/A245709) · [Donor proof](https://github.com/lefttosolve2/open-math-agents/blob/f1b893b9d9d9d9418a568c90156b03bd99faebc4/proofs/oeis-a247284.lean)
