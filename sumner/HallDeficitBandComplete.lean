@@ -1144,7 +1144,8 @@ theorem embeds_band_alpha_two {n : ℕ} (hn : 6 ≤ n)
 -- SECTION 2: Unconditional Theorems on the `[n - 4, n + 1]` Band (`α = 3`)
 -- ============================================================================
 
-private lemma leaf_partition_sum {n : ℕ}
+/-- The directional leaf counts at the core vertices partition the leaves. -/
+lemma leaf_partition_sum {n : ℕ}
     {W : Type} [Fintype W] [DecidableEq W] (D : Digraph W) [DecidableRel D.Adj]
     (hW : Fintype.card W = n) (hD : IsOrientedTree D)
     (hcore2 : 2 ≤ n - (Finset.univ.filter (fun w : W =>
