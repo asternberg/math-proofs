@@ -4,11 +4,15 @@ Each file uses the target, imports and filename expected by the Left to Solve ch
 
 ## MathOverflow 447306
 
+Venkat-RJ reported a locally checked matching disproof in the statement PR before this archive entry. The theorem concerns the density prediction in the final paragraph of Elser’s post. The post also asks for the name of the code. [Earlier statement and disproof report](https://github.com/lefttosolve2/open-math-agents/pull/162530)
+
 The proposed strict packing-density improvement is impossible. Reducing every center coordinate modulo two gives a binary code of minimum Hamming distance four. For any two different parity words at distance at most three, signs on their odd coordinates give a checkerboard coset representative of squared norm at most three. At most two separated centers can map to each parity word, which gives the claimed density bound in every dimension. [Original question](https://mathoverflow.net/questions/447306) · [Statement PR #162530](https://github.com/lefttosolve2/open-math-agents/pull/162530)
 
 Replay with the archived statement and `bash tools/check.sh proofs/mo-447306.lean` at checker revision `f1b893b9d9d9d9418a568c90156b03bd99faebc4`. [Statement](statements/mo-447306.lean) · [Disproof](mo-447306.lean) · [Verdict](verdicts/mo-447306.json)
 
 ## MathOverflow 422857
+
+The source attributes the hierarchy to Gesztesy and Holden. This file derives the differential identity after applying the operator `4 − ∂²`. An inverse-operator formulation would additionally require a normalization on its kernel. [Original question](https://mathoverflow.net/questions/422857)
 
 Comparing coefficients of the three polynomial identities gives equations for the derivatives of each coefficient function. Eliminating the auxiliary functions and differentiating yields the stated Camassa–Holm recurrence for every allowed index. [Original question](https://mathoverflow.net/questions/422857) · [Statement PR #162222](https://github.com/lefttosolve2/open-math-agents/pull/162222)
 
@@ -28,11 +32,15 @@ Replay with the archived statement and `bash tools/check.sh proofs/mo-433804.lea
 
 ## MathOverflow 337763
 
+The formal statement establishes the post’s observation about iterated inner automorphisms. The author’s broader question about a generalized crossed module for holonomy remains separate. [Original question](https://mathoverflow.net/questions/337763)
+
 Taking inner automorphisms twice can give a nontrivial homomorphism. In the dihedral group of order six, conjugation by a reflection reverses the rotation. Evaluating the resulting automorphism at the reflection detects the difference. [Original question](https://mathoverflow.net/questions/337763) · [Statement PR #162063](https://github.com/lefttosolve2/open-math-agents/pull/162063)
 
 Replay with the archived statement and `bash tools/check.sh proofs/mo-337763.lean` at checker revision `f1b893b9d9d9d9418a568c90156b03bd99faebc4`. [Statement](statements/mo-337763.lean) · [Proof](mo-337763.lean) · [Verdict](verdicts/mo-337763.json)
 
 ## OEIS A090496
+
+Left to Solve had already recorded a solved-elsewhere report citing the OEIS entry before this archive commit. The public file provides an independently checked witness for the exact proposed formulation. [Project’s solved-elsewhere ledger](https://lefttosolve.com/api/solved-elsewhere)
 
 The prime 157 occurs as the quotient at both indices 4,789 and 8,557. Their difference is 3,768, which is not divisible by the proposed period 12,246. The certificate uses Faulhaber’s formula, von Staudt–Clausen and binary modular exponentiation adapted from the A114785 reduction proof. Bernd Kellner had already identified the two underlying irregular pairs for 157. [OEIS entry](https://oeis.org/A090496) · [Kellner’s paper](https://arxiv.org/abs/math/0410297) · [Donor reduction step](https://github.com/lefttosolve2/open-math-agents/blob/f1b893b9d9d9d9418a568c90156b03bd99faebc4/proofs/oeis-a114785.R1.H1.lean)
 
@@ -40,11 +48,15 @@ The stock checker accepted the disproof of the full statement proposed in [PR #1
 
 ## MathOverflow 370588
 
+Venkat-RJ published the same A₂ witness, a complete Lean proof, and a written argument before this archive entry. [Earlier Lean proof](https://github.com/Venkat-RJ/open-math-agents/blob/7892e4a987d799a8fcbeb4a8e3a50fc7cc1bc723/research/mo-370588/Braid.lean#L141) · [Written argument](https://github.com/Venkat-RJ/open-math-agents/blob/7892e4a987d799a8fcbeb4a8e3a50fc7cc1bc723/research/mo-370588/README.md)
+
 In type A₂, the path with labels (0, 2, 1) generates the four saturated chains and includes a nonsimple root. Computing the six lifted braid words gives two terms at (0, 0, 2) with opposite signs. They cancel in the tensor sum, leaving exactly one copy of each chain. The certificate checks the generating-path predicate and exhausts the finite set of label triples. [Original question](https://mathoverflow.net/questions/370588) · [Statement PR #153355](https://github.com/lefttosolve2/open-math-agents/pull/153355)
 
 Replay at checker revision `f1b893b9d9d9d9418a568c90156b03bd99faebc4` with the archived statement and `bash tools/check.sh proofs/mo-370588.lean`. [Statement](statements/mo-370588.lean) · [Proof](mo-370588.lean) · [Verdict](verdicts/mo-370588.json)
 
 ## OEIS A330745
+
+Before this archive entry, darad124 published a full checked Lean disproof transferring Lowell’s counterexample to this proposed statement. [Earlier Lean disproof](https://github.com/darad124/open-math-agents/blob/f6fcfa4d6d31d84942c8cf1880afa9c84441a0ee/proofs/oeis-a330745.lean) · [Original statement submission](https://github.com/lefttosolve2/open-math-agents/pull/121400)
 
 This certificate formalizes J. Lowell’s 2021 counterexample. The 64th term of A019505 has 63,360 divisors. A smaller integer has 64,512, excluding that term from the highly composite numbers. Lean checks the recurrence and both divisor counts. The proposed A330745 statement uses this comparison between the sequences before primorial deflation. [Lowell’s observation in A019505](https://oeis.org/A019505) · [A330745](https://oeis.org/A330745) · [Statement PR #121400](https://github.com/lefttosolve2/open-math-agents/pull/121400)
 
@@ -58,11 +70,15 @@ Replay with checker revision `f1b893b9d9d9d9418a568c90156b03bd99faebc4`, the arc
 
 ## MathOverflow 50922
 
+Venkat-RJ had already published a checked Lean proof of this classification and linked it from the statement PR. The proof in this archive is an independent formalization. [Earlier Lean proof](https://github.com/Venkat-RJ/open-math-agents/blob/0ff7a42c995f6d5dd5dfab70bf688ea4a7b76453/proofs/mo-50922.lean#L96)
+
 The four-part classification covers the exceptional fibers and every remaining rational point of Ramsden’s surface. For the generic fiber, factoring the conic equation gives the parameter `t = D − b²C`. Squaring the two lift coordinates recovers the surface equation and the original projection. The rational-square tests use Mathlib’s exact rational square root. [Original question](https://mathoverflow.net/questions/50922/the-surface-x2-y2-1-x2-y2-z2) · [Statement PR #157315](https://github.com/lefttosolve2/open-math-agents/pull/157315)
 
 Replay with checker revision `f1b893b9d9d9d9418a568c90156b03bd99faebc4`, the archived statement in `statements/`, and `bash tools/check.sh proofs/mo-50922.lean`. [Statement](statements/mo-50922.lean) · [Proof](mo-50922.lean) · [Verdict](verdicts/mo-50922.json)
 
 ## OEIS A245709
+
+An earlier upstream proof submission used the inverse-graph formulation in statement PR #99832. The archive covers the alternative formulation in #162606, which defines both permutations independently. Both address the same fixed-point implication. [Earlier proof PR #99864](https://github.com/lefttosolve2/open-math-agents/pull/99864) · [Earlier statement](https://github.com/lefttosolve2/open-math-agents/pull/99832)
 
 The Lean proof establishes the fixed-point implication for every natural number in the proposed statement. It reuses a prime-factorization argument from the A247284 proof to show that the two recursive permutations are inverses on positive inputs. Restricting to even inputs gives the inverse identity needed at a fixed point. The zero case follows from the definitions. [OEIS conjecture](https://oeis.org/A245709) · [Donor proof](https://github.com/lefttosolve2/open-math-agents/blob/f1b893b9d9d9d9418a568c90156b03bd99faebc4/proofs/oeis-a247284.lean)
 
