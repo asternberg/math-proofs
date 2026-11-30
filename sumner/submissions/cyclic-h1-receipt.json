@@ -1,0 +1,11 @@
+{
+  "parent_pr": 161076,
+  "parent_path": "reductions/SumnerUniversalTournamentConjecture.sumner_conjecture.R4.H2.R1.H2.R2.lean",
+  "parent_git_blob": "8917bbe1f1690646aa08fa7cac393a909a5642a8",
+  "target": "OMA.R_SumnerUniversalTournamentConjecture_sumner_conjecture_R4_H2_R1_H2_R2.H1",
+  "proof_sha256": "27ac2fdbeadce3a99f2e2a9a2be5d5933cad04461cf3cfcc741fab42562a9ccc",
+  "proof_path": "proofs/SumnerUniversalTournamentConjecture.sumner_conjecture.R4.H2.R1.H2.R2.H1.lean",
+  "parent_local_check": "kernel accepted; axioms within propext, Classical.choice, Quot.sound",
+  "proof_local_check": "kernel accepted; axioms within propext, Classical.choice, Quot.sound",
+  "axiom_audit": "'OMA.solution' depends on axioms: [propext, Classical.choice, Quot.sound]"
+}
