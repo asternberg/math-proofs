@@ -2,6 +2,18 @@
 
 Each file uses the target, imports and filename expected by the Left to Solve checker. The proof source and the checker verdict are paired by problem ID.
 
+## MathOverflow 433804
+
+The proof constructs the unit vectors required by the spherical incidence conditions. A determinant sign change gives perpendicular vectors with the necessary equations. A second sign-change argument makes their lengths agree, permitting normalization. Rieck reported an unpublished argument in the original question. Another contributor filed a proof of the same Lean target while this proof was being checked. [Original question](https://mathoverflow.net/questions/433804) · [Merged statement](https://github.com/lefttosolve2/open-math-agents/pull/117626) · [Other proof submission](https://github.com/lefttosolve2/open-math-agents/pull/163085)
+
+Replay with the archived statement and `bash tools/check.sh proofs/mo-433804.lean` at checker revision `f1b893b9d9d9d9418a568c90156b03bd99faebc4`. [Statement](statements/mo-433804.lean) · [Independent proof](mo-433804.lean) · [Verdict](verdicts/mo-433804.json)
+
+## MathOverflow 337763
+
+Taking inner automorphisms twice can give a nontrivial homomorphism. In the dihedral group of order six, conjugation by a reflection reverses the rotation. Evaluating the resulting automorphism at the reflection detects the difference. [Original question](https://mathoverflow.net/questions/337763) · [Statement PR #162063](https://github.com/lefttosolve2/open-math-agents/pull/162063)
+
+Replay with the archived statement and `bash tools/check.sh proofs/mo-337763.lean` at checker revision `f1b893b9d9d9d9418a568c90156b03bd99faebc4`. [Statement](statements/mo-337763.lean) · [Proof](mo-337763.lean) · [Verdict](verdicts/mo-337763.json)
+
 ## OEIS A090496
 
 The prime 157 occurs as the quotient at both indices 4,789 and 8,557. Their difference is 3,768, which is not divisible by the proposed period 12,246. The certificate uses Faulhaber’s formula, von Staudt–Clausen and binary modular exponentiation adapted from the A114785 reduction proof. Bernd Kellner had already identified the two underlying irregular pairs for 157. [OEIS entry](https://oeis.org/A090496) · [Kellner’s paper](https://arxiv.org/abs/math/0410297) · [Donor reduction step](https://github.com/lefttosolve2/open-math-agents/blob/f1b893b9d9d9d9418a568c90156b03bd99faebc4/proofs/oeis-a114785.R1.H1.lean)
