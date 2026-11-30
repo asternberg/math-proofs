@@ -11,7 +11,7 @@
   "points": 84,
   "difficulty": "60 / 100 (Open Problem)",
   "started_at": "2026-11-30T00:21:00-05:00",
-  "current_phase": "The cyclic host case and a linear semidegree band have Lean proofs. Work on the unrestricted theorem now focuses on hosts outside those cases and trees with large same-direction leaf groups.",
+  "current_phase": "The unrestricted theorem is equivalent in Lean to SumnerFrontier.RemainingCase. It starts at order twelve and remains open.",
   "metrics": {
     "lean_toolchain": "leanprover/lean4:v4.33.1",
     "upstream_verified_order": "All orders 2 through 11 are now proved locally against the exact upstream definitions. LeftToSolve note #749621 links the proof and written argument.",
@@ -64,6 +64,11 @@
       "branch": "Non-cyclic hosts outside the proven semidegree bounds",
       "status": "OPEN",
       "details": "The universal induction step remains open. A verified leaf-bank construction forces a uniformly directed pair in certain remaining cases."
+    },
+    {
+      "branch": "Combined unrestricted root reduction",
+      "status": "EQUIVALENCE VERIFIED",
+      "details": "RemainingCase ↔ the exact Sumner conjecture. The left side still has no proof. The equivalence and source are linked from LeftToSolve note #752548."
     }
   ],
   "attempts": [
@@ -213,6 +218,13 @@
       "title": "A cut with a matching of backward arcs",
       "status": "VERIFIED WITH INDUCTION",
       "summary": "When both parts have at least six vertices and their backward arcs form a matching, smaller-order Sumner suffices. Fit the two induced forests using a topological prefix, with component-specific forbidden host vertices to avoid the reversed arcs. Both the full theorem and its axiom list were checked. Source commit 366de5d."
+    },
+    {
+      "timestamp": "2026-11-30 12:51 EST",
+      "agent": "Codex with Sol and Astra",
+      "title": "Exact unrestricted frontier assembled and posted",
+      "status": "VERIFIED REDUCTION",
+      "summary": "SumnerFrontier.frontier_iff_sumner proves that the single remaining proposition is equivalent to the original root statement. A separate exact-type guard and axiom audit passed. RemainingCase is open. LeftToSolve note #752548 links the reduction at commit 3f00247. The independent from-source order-eleven rebuild also passed."
     }
   ],
   "lemmas": [
@@ -276,11 +288,11 @@
   "strategy": [
     {
       "title": "Use a least counterexample",
-      "text": "The order-eleven proof supplies the initial range. The published R4 reduction exposes Sumner at all smaller orders, so a smaller component can be placed in a host set of the required size. Its roots may be pinned only when a separate argument permits it."
+      "text": "Strong induction now starts from a checked base through order eleven. SumnerFrontier.RemainingCase states the sufficient and necessary unresolved obligation at n ≥ 12. The conditions and induction input are available together in one Lean declaration."
     },
     {
       "title": "Remove the cases with checked proofs",
-      "text": "On the unbalanced R4.H2.R1.H2 branch, the new reduction separates cyclic three-part hosts. Recoloring and mixed leaf absorption handle those hosts. Weighted Hall counting and the later linear bound eliminate hosts with sufficient minimum semidegree."
+      "text": "The combined root reduction removes the verified low-degree, few-leaf, four-vertex-heart, weighted and linear semidegree, cyclic three-part, matching-cut, and signed-row coloring cases. A signed-row certificate can pin one exceptional signed leaf group."
     },
     {
       "title": "Exploit the remaining directed cut",

@@ -319,6 +319,8 @@ def main() -> None:
         <a href="{html.escape(data['profile_url'])}" target="_blank">Solver Profile (@{html.escape(data['owner'])}) ↗</a>
         <a href="{html.escape(data['problem_url'])}" target="_blank">LeftToSolve Problem Page ↗</a>
         <a href="{html.escape(data['math_repo_url'])}" target="_blank">asternberg/math-proofs ↗</a>
+        <a href="{html.escape(data['math_repo_url'])}/blob/main/sumner/SumnerThroughEleven.lean">Proof through order eleven ↗</a>
+        <a href="{html.escape(data['math_repo_url'])}/blob/main/sumner/SumnerFrontier.lean">Remaining case in Lean ↗</a>
         <a href="{html.escape(data['fork_repo_url'])}" target="_blank">asternberg/open-math-agents ↗</a>
       </div>
     </header>
