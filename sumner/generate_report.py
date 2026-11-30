@@ -4,6 +4,7 @@ import datetime
 import html
 import json
 import tempfile
+import subprocess
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -16,6 +17,46 @@ def write_report(path: Path, contents: str) -> None:
     rendered = Path(tmp.name)
     rendered.chmod(0o644)
     rendered.replace(path)
+
+
+def submission_status_html(submissions: list[dict]) -> str:
+    if not submissions:
+        return ""
+    try:
+        result = subprocess.run(
+            ["curl", "--fail", "--silent", "--show-error", "--max-time", "12",
+             "https://lefttosolve.com/api/pending?handle=asternberg"],
+            check=True, capture_output=True, text=True, timeout=15,
+        )
+        snapshot = json.loads(result.stdout)
+        rows = {row["pr"]: row for row in snapshot["submissions"]}
+        freshness = f"LeftToSolve snapshot from {snapshot['asOf']}."
+        missing = "No entry in this snapshot."
+    except (OSError, ValueError, KeyError, subprocess.SubprocessError):
+        rows = {}
+        freshness = "LeftToSolve was unavailable at this refresh."
+        missing = "See the pull request for its current state."
+    items = []
+    for submission in submissions:
+        number = int(submission["number"])
+        label = html.escape(submission["label"])
+        meaning = html.escape(rows.get(number, {}).get("meaning", missing))
+        url = f"https://github.com/lefttosolve2/open-math-agents/pull/{number}"
+        items.append(f'<li><a href="{url}">#{number} · {label}</a> — {meaning}</li>')
+    child_state = Path.home() / "Library/Application Support/math-proofs/cyclic-h1-state.json"
+    if child_state.exists():
+        try:
+            state = json.loads(child_state.read_text(encoding="utf-8"))
+            detail = html.escape(state["detail"])
+            state_name = html.escape(state["state"])
+            receipt_url = state.get("url", "")
+            if receipt_url.startswith("https://github.com/lefttosolve2/open-math-agents/pull/"):
+                detail += f' <a href="{html.escape(receipt_url)}">Pull request</a>'
+            items.append(f"<li>Cyclic H1 proof · {state_name}. {detail}</li>")
+        except (OSError, ValueError, KeyError):
+            pass
+    return (f'<h2>Submission status</h2><p>{html.escape(freshness)}</p>'
+            f'<ul>{"".join(items)}</ul>')
 
 
 def badge_class(status: str) -> str:
@@ -48,6 +89,11 @@ def main() -> None:
         lean_summary.append((lf.name, len(txt.splitlines()), "sorry" in txt))
 
     metrics = data.get("metrics", {})
+
+    strategy = "".join(
+        f"<li><strong>{html.escape(item['title'])}.</strong> {html.escape(item['text'])}</li>"
+        for item in data.get("strategy", [])
+    )
 
     landscape_rows = ""
     for row in data.get("reduction_landscape", []):
@@ -99,8 +145,8 @@ def main() -> None:
     lean_files_html = ""
     if lean_summary:
         for name, lines, has_sorry in lean_summary:
-            st = "WIP (contains sorry)" if has_sorry else "Sorry-free"
-            cls = "badge-amber" if has_sorry else "badge-green"
+            st = "Contains the text sorry" if has_sorry else "No literal sorry found"
+            cls = "badge-amber" if has_sorry else "badge-blue"
             lean_files_html += f"<li><code>sumner/{html.escape(name)}</code> — {lines} lines <span class='badge {cls}'>{st}</span></li>"
     else:
         lean_files_html = "<li class='muted'>Initializing Lean scratch & library modules in <code>sumner/</code>...</li>"
@@ -284,9 +330,9 @@ def main() -> None:
         <div class="sub">Started {started.strftime('%H:%M %Z')}</div>
       </div>
       <div class="kpi">
-        <div class="label">Our Verified Lean Lemmas</div>
-        <div class="value">{metrics.get('our_verified_lemmas', 0)}</div>
-        <div class="sub">Toolchain: {html.escape(str(metrics.get('lean_toolchain', '')))}</div>
+        <div class="label">Lean toolchain</div>
+        <div class="value">{html.escape(str(metrics.get('lean_toolchain', '')))}</div>
+        <div class="sub">Pinned Formal Conjectures checkout</div>
       </div>
       <div class="kpi">
         <div class="label">Last research update</div>
@@ -303,8 +349,10 @@ def main() -> None:
     <div class="card">
       <div class="eyebrow">Current Active Phase</div>
       <h3 style="margin-top:2px;">{html.escape(data.get('current_phase', ''))}</h3>
-      <p class="muted" style="margin-bottom:0;">Upstream verified baseline: {html.escape(str(metrics.get('upstream_verified_order', '')))}</p>
+      <p class="muted" style="margin-bottom:0;">Verified finite range: {html.escape(str(metrics.get('upstream_verified_order', '')))}</p>
     </div>
+
+    {submission_status_html(data.get("submissions", []))}
 
     <h2>Exact Lean 4 Target</h2>
     <pre>theorem sumner_conjecture :
@@ -313,6 +361,9 @@ def main() -> None:
         Fintype.card W = n → IsOrientedTree D →
         ∀ {{V : Type}} [Fintype V] [DecidableEq V] (G : Digraph V) [DecidableRel G.Adj],
           Fintype.card V = 2 * n - 2 → G.IsTournament → Embeds D G</pre>
+
+    <h2>Current proof strategy</h2>
+    <ol>{strategy}</ol>
 
     <h2>Mathematical Landscape &amp; Reduction Branches</h2>
     <table>
@@ -356,6 +407,13 @@ def main() -> None:
     <h2>Desk Heartbeat Telemetry</h2>
     <pre>{hb_text}</pre>
   </div>
+<script>
+    if (/(report|latest)[.]html$/.test(location.pathname)) {{
+      const nextHour = new Date();
+      nextHour.setHours(nextHour.getHours() + 1, 0, 40, 0);
+      setTimeout(() => location.reload(), nextHour.getTime() - Date.now());
+    }}
+  </script>
 </body>
 </html>
 """

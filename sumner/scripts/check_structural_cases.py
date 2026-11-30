@@ -75,7 +75,10 @@ def run():
             path.parent.mkdir(parents=True, exist_ok=True)
             path.write_text(source)
             print(f"Checking {module}", flush=True)
-            subprocess.run([lean, f"--root={build}", "-DwarningAsError=true", "-o",
+            # The official checker compiles previously merged dependencies with their historical
+            # linter settings. Keep warnings fatal in the new research modules.
+            strict = [] if module.startswith(REDUCTION) else ["-DwarningAsError=true"]
+            subprocess.run([lean, f"--root={build}", *strict, "-o",
                             path.with_suffix(".olean"), path], cwd=formal, env=env, check=True)
             checked.add(module)
 

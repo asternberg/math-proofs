@@ -11,12 +11,12 @@
   "points": 84,
   "difficulty": "60 / 100 (Open Problem)",
   "started_at": "2026-11-30T00:21:00-05:00",
-  "current_phase": "The induction step beyond order ten is open. Checked all-order results now cover a widening score band and large cyclic three-part partitions.",
+  "current_phase": "The cyclic host case and a linear semidegree band have Lean proofs. Work on the unrestricted theorem now focuses on hosts outside those cases and trees with large same-direction leaf groups.",
   "metrics": {
     "lean_toolchain": "leanprover/lean4:v4.33.1",
     "upstream_verified_order": "The local proof now covers every order from two through ten in the exact graph definitions.",
     "our_verified_lemmas": 30,
-    "prs_submitted": 1,
+    "prs_submitted": 2,
     "plan_note_id": "#602065 · PR #156193"
   },
   "reduction_landscape": [
@@ -49,6 +49,21 @@
       "branch": "Small orders",
       "status": "VERIFIED THROUGH TEN",
       "details": "Strong induction combines the accepted upstream cases with the Hall and centroid arguments. All trees through order ten are covered. Remaining orders require further arguments."
+    },
+    {
+      "branch": "Cyclic partition into three nonempty parts, any sizes",
+      "status": "VERIFIED WITH INDUCTION",
+      "details": "Within the remaining leaf range 3k ≥ n+4, the smaller-order induction hypothesis suffices for every orientation of every tree in these hosts."
+    },
+    {
+      "branch": "Minimum semidegree at least n−1−a",
+      "status": "VERIFIED",
+      "details": "For a ≥ 1, either k ≥ 96a or 288a ≤ n+3 suffices. The corresponding statements have no induction hypothesis."
+    },
+    {
+      "branch": "Non-cyclic hosts outside the proven semidegree bounds",
+      "status": "OPEN",
+      "details": "The universal induction step remains open. A verified leaf-bank construction forces a uniformly directed pair in certain remaining cases."
     }
   ],
   "attempts": [
@@ -135,6 +150,41 @@
       "title": "Two unrestricted-order host families checked",
       "status": "VERIFIED",
       "summary": "Lean checked the cyclic-partition theorem and the weighted Hall bound. Every tree embeds when the host has three cyclic parts each of size at least floor(n/2). With at least two nonleaves, k leaves and 1 ≤ a ≤ k, semidegree at least n−1−a suffices if k > a(a−1). The unrestricted host case remains open."
+    },
+    {
+      "timestamp": "2026-11-30 11:38 EST",
+      "agent": "Codex with Sol, Astra and Claude Opus",
+      "title": "All cyclic partitions in the inductive leaf range",
+      "status": "VERIFIED",
+      "summary": "Under the smaller-order induction hypothesis and 3k ≥ n+4, the cyclic three-block proof covers every choice of nonempty part sizes. Lean checked the assembly. LeftToSolve note #740365 links its source."
+    },
+    {
+      "timestamp": "2026-11-30 11:38 EST",
+      "agent": "Codex with Sol, Astra and Claude Opus",
+      "title": "Linear semidegree band for every oriented tree",
+      "status": "VERIFIED",
+      "summary": "For 1 ≤ a and 288a ≤ n+3, every oriented n-tree embeds in every tournament of order 2n−2 with minimum semidegree at least n−1−a. The theorem and its 96a leaf-count version both passed Lean and the standard axiom audit. Source commit 36a9bf9."
+    },
+    {
+      "timestamp": "2026-11-30 11:38 EST",
+      "agent": "Codex with Sol, Astra and Claude Opus",
+      "title": "New reduction submitted to LeftToSolve",
+      "status": "PR OPEN",
+      "summary": "PR #161076 was created on lefttosolve2/open-math-agents after the pinned checker accepted its one-file reduction. Its first step isolates cyclic partitions. Its second step retains non-cyclic tournaments beyond the growing band and is open."
+    },
+    {
+      "timestamp": "2026-11-30 11:55 EST",
+      "agent": "Codex with Sol, Astra and Claude Opus",
+      "title": "Standalone cyclic step passed the official local checker",
+      "status": "VERIFIED · AWAITING PARENT",
+      "summary": "The 58,588-byte one-file H1 proof passed tools/check.sh for the exact child of PR #161076 and the axiom audit. A submission job checks every half hour and will file the verified file only after the exact parent is on upstream main. An independent read found the parent open."
+    },
+    {
+      "timestamp": "2026-11-30 11:55 EST",
+      "agent": "Codex and Astra",
+      "title": "Directed biclique obstruction without induction",
+      "status": "VERIFIED",
+      "summary": "For n ≥ 320 with at least two nonleaves, Dross–Havet on the pruned tree removes the smaller-order hypothesis. Failure forces disjoint A and B joined in one direction with |B| ≥ n−1 and J|A| > floor(n/32). LeftToSolve note #743326 links this result and the 288a semidegree theorem."
     }
   ],
   "lemmas": [
@@ -183,6 +233,30 @@
     {
       "title": "Universal Fixed Reserve W for Arbitrary Multiplicity / Arbitrary k-Subsets (#687749 / #695548)",
       "reason": "Fails both for arbitrary k-subsets in regular A -> B blowups and for fixed path + 20 leaves in Paley-103 + z; avoided by embedding inside the (2s+1)!! parity set R itself or using dynamic core avoidance."
+    }
+  ],
+  "submissions": [
+    {
+      "number": 156193,
+      "label": "Fixed score band"
+    },
+    {
+      "number": 161076,
+      "label": "Growing semidegree band and the cyclic host case"
+    }
+  ],
+  "strategy": [
+    {
+      "title": "Use a least counterexample",
+      "text": "The order-ten proof supplies the initial range. The published R4 reduction exposes Sumner at all smaller orders, so a smaller component can be placed in a host set of the required size. Its roots may be pinned only when a separate argument permits it."
+    },
+    {
+      "title": "Remove the cases with checked proofs",
+      "text": "On the unbalanced R4.H2.R1.H2 branch, the new reduction separates cyclic three-part hosts. Recoloring and mixed leaf absorption handle those hosts. Weighted Hall counting and the later linear bound eliminate hosts with sufficient minimum semidegree."
+    },
+    {
+      "title": "Exploit the remaining directed cut",
+      "text": "Without induction, a failure at n ≥ 320 with at least two nonleaves forces disjoint A,B joined in one direction, with |B| ≥ n−1 and J|A| > floor(n/32). Here J is the greatest number of leaves of one orientation at a single parent. A,B may leave unused host vertices. The missing step must exploit this cut or control large same-direction leaf groups."
     }
   ]
 }
