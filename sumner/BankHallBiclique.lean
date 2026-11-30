@@ -16,14 +16,14 @@ instance {G : Digraph V} [DecidableRel G.Adj] (o : Bool) :
   unfold directed
   split <;> infer_instance
 
-theorem matching_or_biclique {V L : Type*} [DecidableEq V] [Fintype L] [DecidableEq L]
+theorem matching_or_supported_biclique {V L : Type*} [DecidableEq V] [Fintype L] [DecidableEq L]
     (G : Digraph V) [DecidableRel G.Adj] (hG : G.IsTournament)
     (F : Finset V) (p : L → V) (sg : L → Bool) (r J : ℕ)
     (hp : ∀ l, p l ∉ F)
     (hhit : ∀ l, r ≤ (F.filter (directed G (sg l) (p l))).card)
     (hJ : ∀ (s : Bool) (v : V), (univ.filter (fun l => sg l = s ∧ p l = v)).card ≤ J) :
     (∃ f : L → V, Function.Injective f ∧ ∀ l, f l ∈ F ∧ directed G (sg l) (p l) (f l)) ∨
-    ∃ (A B : Finset V) (o : Bool), Disjoint A B ∧
+    ∃ (A B : Finset V) (o : Bool), A ⊆ univ.image p ∧ Disjoint A B ∧
       r < 2*(J*A.card) ∧ F.card + 1 ≤ B.card + Fintype.card L ∧
       ∀ x ∈ A, ∀ y ∈ B, directed G o x y := by
   classical
@@ -67,7 +67,7 @@ theorem matching_or_biclique {V L : Type*} [DecidableEq V] [Fintype L] [Decidabl
     have := card_le_card hu
     have := card_le_univ S
     omega
-  refine ⟨(signed s).image p, B, !s, ?_, hs, hb, ?_⟩
+  refine ⟨(signed s).image p, B, !s, image_subset_image (subset_univ _), ?_, hs, hb, ?_⟩
   · apply disjoint_left.mpr
     intro x hx hy
     obtain ⟨l, _, rfl⟩ := mem_image.mp hx
@@ -83,5 +83,19 @@ theorem matching_or_biclique {V L : Type*} [DecidableEq V] [Fintype L] [Decidabl
     cases s
     · exact (hG.2 _ _ ne).mpr nothit
     · exact (hG.2 _ _ ne.symm).mpr nothit
+
+theorem matching_or_biclique {V L : Type*} [DecidableEq V] [Fintype L] [DecidableEq L]
+    (G : Digraph V) [DecidableRel G.Adj] (hG : G.IsTournament)
+    (F : Finset V) (p : L → V) (sg : L → Bool) (r J : ℕ)
+    (hp : ∀ l, p l ∉ F)
+    (hhit : ∀ l, r ≤ (F.filter (directed G (sg l) (p l))).card)
+    (hJ : ∀ (s : Bool) (v : V), (univ.filter (fun l => sg l = s ∧ p l = v)).card ≤ J) :
+    (∃ f : L → V, Function.Injective f ∧ ∀ l, f l ∈ F ∧ directed G (sg l) (p l) (f l)) ∨
+    ∃ (A B : Finset V) (o : Bool), Disjoint A B ∧
+      r < 2*(J*A.card) ∧ F.card + 1 ≤ B.card + Fintype.card L ∧
+      ∀ x ∈ A, ∀ y ∈ B, directed G o x y := by
+  obtain h | ⟨A,B,o,_,hd,hr,hb,har⟩ := matching_or_supported_biclique G hG F p sg r J hp hhit hJ
+  · exact Or.inl h
+  · exact Or.inr ⟨A,B,o,hd,hr,hb,har⟩
 
 end SumnerBankHall

@@ -15,17 +15,23 @@ def UniversalAt (m : ℕ) := ∀ {X : Type} [Fintype X] [DecidableEq X]
     ∀ {Y : Type} [Fintype Y] [DecidableEq Y] (G : Digraph Y) [DecidableRel G.Adj],
       Fintype.card Y = 2*m-2 → G.IsTournament → Embeds D G
 
-theorem embeds_or_biclique {W V : Type} [Fintype W] [DecidableEq W] [Fintype V] [DecidableEq V]
+def CoreFits {W V : Type} [Fintype W] [DecidableEq W] [Fintype V] [DecidableEq V]
+    (T : SimpleGraph W) [DecidableRel T.Adj] (D : Digraph W) (G : Digraph V) (R : Finset V) :=
+  Embeds (⟨fun x y : {v : W // T.degree v ≠ 1} => D.Adj x.val y.val⟩ : Digraph _)
+    (⟨fun x y : ↥(univ \ R) => G.Adj x.val y.val⟩ : Digraph _)
+
+theorem embeds_or_biclique_from_core_embedding {W V : Type} [Fintype W] [DecidableEq W] [Fintype V] [DecidableEq V]
     (T : SimpleGraph W) [DecidableRel T.Adj] (hT : T.IsTree)
     (D : Digraph W) [DecidableRel D.Adj] (hO : D.IsOrientation T)
     (G : Digraph V) [DecidableRel G.Adj] (hG : G.IsTournament) {n k r J : ℕ}
     (hW : Fintype.card W = n) (hV : Fintype.card V = 2*n-2)
     (hk : (univ.filter (fun v => T.degree v = 1)).card = k) (hm : 2 ≤ n-k)
-    (hbank : 2^r*(3^k*Fintype.card V) < 4^k)
+    (R : Finset V)
+    (hR : ∀ v ∉ R, r ≤ (R.filter (G.Adj v)).card ∧ r ≤ (R.filter (fun u => G.Adj u v)).card)
     (hJ : ∀ (s : Bool) (w : W),
       (univ.filter (fun l : {v : W // T.degree v = 1} => directed D s w l.val)).card ≤ J)
-    (ih : UniversalAt (n-k)) :
-    Embeds D G ∨ ∃ (A B : Finset V) (s : Bool), Disjoint A B ∧ r < 2*(J*A.card) ∧
+    (hfit : CoreFits T D G R) :
+    Embeds D G ∨ ∃ (A B : Finset V) (s : Bool), Disjoint A R ∧ Disjoint A B ∧ r < 2*(J*A.card) ∧
       n-1 ≤ B.card ∧ ∀ x ∈ A, ∀ y ∈ B, directed G s x y := by
   classical
   let L := {v : W // T.degree v = 1}
@@ -40,21 +46,10 @@ theorem embeds_or_biclique {W V : Type} [Fintype W] [DecidableEq W] [Fintype V] 
     change k + (univ.filter (fun v => T.degree v ≠ 1)).card = n at this
     omega
   have hCne : Nonempty C := Fintype.card_pos_iff.mp (by omega)
-  obtain ⟨R, hRc, hR⟩ := exists_signed_bank G hG k r (by omega) hbank
   let H := univ \ R
   let DH : Digraph H := ⟨fun x y => G.Adj x.val y.val⟩
   let DC : Digraph C := ⟨fun x y => D.Adj x.val y.val⟩
-  have hTC := core_isTree T hT hCne
-  have hDC : IsOrientedTree DC :=
-    ⟨T.induce ({v : W | T.degree v ≠ 1} : Set W), hTC, fun _ _ h => hO.1 _ _ h,
-      fun _ _ h => hO.2 _ _ h⟩
-  have hDH : DH.IsTournament := ⟨fun u => hG.1 u.val,
-    fun x y h => hG.2 x.val y.val (fun he => h (Subtype.ext he))⟩
-  have hHc : Fintype.card H = 2*(n-k)-2 := by
-    rw [Fintype.card_coe, show H = univ \ R from rfl, card_sdiff_of_subset (subset_univ _),
-      card_univ, hV, hRc]
-    omega
-  obtain ⟨f, hfi⟩ := ih DC hCc hDC DH hHc hDH
+  obtain ⟨f, hfi⟩ : Embeds DC DH := hfit
   let fc (u : C) : V := (f u).val
   have hfc : Function.Injective fc := fun _ _ h => hfi (Subtype.ext h)
   let used := univ.image fc
@@ -100,7 +95,7 @@ theorem embeds_or_biclique {W V : Type} [Fintype W] [DecidableEq W] [Fintype V] 
     · exact h.1
   have hpf (l : L) : fc (p l) ∉ F := fun h =>
     (mem_sdiff.mp h).2 (mem_image_of_mem fc (mem_univ _))
-  rcases matching_or_biclique (L := L) G hG F (fun l => fc (p l)) sign r J hpf hit hload with hmch | hcut
+  rcases matching_or_supported_biclique (L := L) G hG F (fun l => fc (p l)) sign r J hpf hit hload with hmch | hcut
   · left
     obtain ⟨gL, hgL_inj, hgL⟩ := hmch
     have hgL_F (l : L) : gL l ∉ used := (mem_sdiff.mp (hgL l).1).2
@@ -135,10 +130,102 @@ theorem embeds_or_biclique {W V : Type} [Fintype W] [DecidableEq W] [Fintype V] 
       · simp only [g, hx, hy, ↓reduceDIte] at hEq
         exact congrArg Subtype.val (hfc hEq)
   · right
-    obtain ⟨A,B,s,hd,hra,hb,har⟩ := hcut
+    obtain ⟨A,B,s,hsupp,hd,hra,hb,har⟩ := hcut
+    have havoid : Disjoint A R := by
+      apply Finset.disjoint_left.mpr
+      intro x hx hxR
+      obtain ⟨l, _, rfl⟩ := mem_image.mp (hsupp hx)
+      exact avoids _ hxR
     change F.card + 1 ≤ B.card + Fintype.card L at hb
     rw [hLc, hFc] at hb
-    exact ⟨A,B,s,hd,hra,by omega,har⟩
+    exact ⟨A,B,s,havoid,hd,hra,by omega,har⟩
+
+theorem embeds_or_biclique_outside_bank {W V : Type} [Fintype W] [DecidableEq W] [Fintype V] [DecidableEq V]
+    (T : SimpleGraph W) [DecidableRel T.Adj] (hT : T.IsTree)
+    (D : Digraph W) [DecidableRel D.Adj] (hO : D.IsOrientation T)
+    (G : Digraph V) [DecidableRel G.Adj] (hG : G.IsTournament) {n k r J : ℕ}
+    (hW : Fintype.card W = n) (hV : Fintype.card V = 2*n-2)
+    (hk : (univ.filter (fun v => T.degree v = 1)).card = k) (hm : 2 ≤ n-k)
+    (R : Finset V) (hRc : R.card = 2*k)
+    (hR : ∀ v ∉ R, r ≤ (R.filter (G.Adj v)).card ∧ r ≤ (R.filter (fun u => G.Adj u v)).card)
+    (hJ : ∀ (s : Bool) (w : W),
+      (univ.filter (fun l : {v : W // T.degree v = 1} => directed D s w l.val)).card ≤ J)
+    (ih : UniversalAt (n-k)) :
+    Embeds D G ∨ ∃ (A B : Finset V) (s : Bool), Disjoint A R ∧ Disjoint A B ∧ r < 2*(J*A.card) ∧
+      n-1 ≤ B.card ∧ ∀ x ∈ A, ∀ y ∈ B, directed G s x y := by
+  classical
+  apply embeds_or_biclique_from_core_embedding T hT D hO G hG hW hV hk hm R hR hJ
+  let C := {v : W // T.degree v ≠ 1}
+  have hCc : Fintype.card C = n-k := by
+    have := card_filter_add_card_filter_not (s := (univ : Finset W)) (fun v => T.degree v = 1)
+    rw [hk, card_univ, hW] at this
+    have e : Fintype.card C = (univ.filter (fun v => T.degree v ≠ 1)).card :=
+      Fintype.card_of_subtype _ (by simp)
+    rw [e]
+    change k + (univ.filter (fun v => T.degree v ≠ 1)).card = n at this
+    omega
+  have hCne : Nonempty C := Fintype.card_pos_iff.mp (by omega)
+  let H := univ \ R
+  let DH : Digraph H := ⟨fun x y => G.Adj x.val y.val⟩
+  let DC : Digraph C := ⟨fun x y => D.Adj x.val y.val⟩
+  have hTC := core_isTree T hT hCne
+  have hDC : IsOrientedTree DC :=
+    ⟨T.induce ({v : W | T.degree v ≠ 1} : Set W), hTC, fun _ _ h => hO.1 _ _ h,
+      fun _ _ h => hO.2 _ _ h⟩
+  have hDH : DH.IsTournament := ⟨fun u => hG.1 u.val,
+    fun x y h => hG.2 x.val y.val (fun he => h (Subtype.ext he))⟩
+  have hHc : Fintype.card H = 2*(n-k)-2 := by
+    rw [Fintype.card_coe, show H = univ \ R from rfl, card_sdiff_of_subset (subset_univ _),
+      card_univ, hV, hRc]
+    omega
+  exact ih DC hCc hDC DH hHc hDH
+
+theorem embeds_or_biclique_avoiding {W V : Type} [Fintype W] [DecidableEq W] [Fintype V] [DecidableEq V]
+    (T : SimpleGraph W) [DecidableRel T.Adj] (hT : T.IsTree)
+    (D : Digraph W) [DecidableRel D.Adj] (hO : D.IsOrientation T)
+    (G : Digraph V) [DecidableRel G.Adj] (hG : G.IsTournament) {n k r J : ℕ}
+    (hW : Fintype.card W = n) (hV : Fintype.card V = 2*n-2)
+    (hk : (univ.filter (fun v => T.degree v = 1)).card = k) (hm : 2 ≤ n-k)
+    (X : Finset V) (t : ℕ) (hbudget : X.card + 2*t ≤ 2*k)
+    (hbank : 2^r*(3^t*Fintype.card V) < 4^t)
+    (hJ : ∀ (s : Bool) (w : W),
+      (univ.filter (fun l : {v : W // T.degree v = 1} => directed D s w l.val)).card ≤ J)
+    (ih : UniversalAt (n-k)) :
+    Embeds D G ∨ ∃ (A B : Finset V) (s : Bool), Disjoint A X ∧ Disjoint A B ∧ r < 2*(J*A.card) ∧
+      n-1 ≤ B.card ∧ ∀ x ∈ A, ∀ y ∈ B, directed G s x y := by
+  classical
+  obtain ⟨U, hcU, hits⟩ := exists_signed_bank G hG t r (by omega) hbank
+  have htotal := card_union_le X U
+  obtain ⟨R, hXR, _, hcR⟩ := exists_subsuperset_card_eq (subset_univ (X ∪ U))
+    (by omega : (X ∪ U).card ≤ 2*k) (by rw [card_univ, hV]; omega)
+  have hUR : U ⊆ R := subset_union_right.trans hXR
+  have inc : X ⊆ R := subset_union_left.trans hXR
+  have bank (v : V) (hv : v ∉ R) :
+      r ≤ (R.filter (G.Adj v)).card ∧ r ≤ (R.filter (fun u => G.Adj u v)).card := by
+    have hp := hits v (fun h => hv (hUR h))
+    exact ⟨hp.1.trans (card_le_card (filter_subset_filter _ hUR)),
+      hp.2.trans (card_le_card (filter_subset_filter _ hUR))⟩
+  obtain h | ⟨A,B,s,havoid,hd,hr,hb,har⟩ :=
+    embeds_or_biclique_outside_bank T hT D hO G hG hW hV hk hm R hcR bank hJ ih
+  · exact Or.inl h
+  · exact Or.inr ⟨A,B,s,havoid.mono_right inc,hd,hr,hb,har⟩
+
+theorem embeds_or_biclique {W V : Type} [Fintype W] [DecidableEq W] [Fintype V] [DecidableEq V]
+    (T : SimpleGraph W) [DecidableRel T.Adj] (hT : T.IsTree)
+    (D : Digraph W) [DecidableRel D.Adj] (hO : D.IsOrientation T)
+    (G : Digraph V) [DecidableRel G.Adj] (hG : G.IsTournament) {n k r J : ℕ}
+    (hW : Fintype.card W = n) (hV : Fintype.card V = 2*n-2)
+    (hk : (univ.filter (fun v => T.degree v = 1)).card = k) (hm : 2 ≤ n-k)
+    (hbank : 2^r*(3^k*Fintype.card V) < 4^k)
+    (hJ : ∀ (s : Bool) (w : W),
+      (univ.filter (fun l : {v : W // T.degree v = 1} => directed D s w l.val)).card ≤ J)
+    (ih : UniversalAt (n-k)) :
+    Embeds D G ∨ ∃ (A B : Finset V) (s : Bool), Disjoint A B ∧ r < 2*(J*A.card) ∧
+      n-1 ≤ B.card ∧ ∀ x ∈ A, ∀ y ∈ B, directed G s x y := by
+  obtain h | ⟨A,B,s,_,hd,hr,hb,har⟩ :=
+    embeds_or_biclique_avoiding T hT D hO G hG hW hV hk hm ∅ k (by simp) hbank hJ ih
+  · exact Or.inl h
+  · exact Or.inr ⟨A,B,s,hd,hr,hb,har⟩
 
 /-- In the leaf-rich range, the smaller side times the largest signed leaf multiplicity
 exceeds one eighth of the leaf count, rounded down. -/
