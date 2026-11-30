@@ -1,0 +1,309 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Sumner's Conjecture — Proof Attack Report (2026-11-30 00:38)</title>
+  <style>
+    :root {
+      --bg: #0b1020;
+      --panel: #131b33;
+      --panel-2: #192342;
+      --text: #e8edf9;
+      --muted: #9aa7c7;
+      --accent: #6ea8fe;
+      --border: #27345c;
+      --green-bg: rgba(34, 197, 94, 0.16);
+      --green-fg: #4ade80;
+      --blue-bg: rgba(59, 130, 246, 0.18);
+      --blue-fg: #60a5fa;
+      --amber-bg: rgba(245, 158, 11, 0.18);
+      --amber-fg: #fbbf24;
+      --red-bg: rgba(239, 68, 68, 0.18);
+      --red-fg: #f87171;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      padding: 32px 24px 64px;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Inter, Roboto, sans-serif;
+      background: radial-gradient(circle at top right, #172554 0%, var(--bg) 45%);
+      color: var(--text);
+      line-height: 1.55;
+    }
+    .container { max-width: 1180px; margin: 0 auto; }
+    header {
+      background: linear-gradient(135deg, rgba(30, 41, 82, 0.9), rgba(19, 27, 51, 0.95));
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 28px 32px;
+      margin-bottom: 24px;
+      box-shadow: 0 12px 32px rgba(0,0,0,0.35);
+    }
+    .eyebrow {
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--accent);
+      margin-bottom: 8px;
+    }
+    h1 { margin: 0 0 8px; font-size: 28px; font-weight: 750; }
+    h2 { font-size: 19px; margin: 28px 0 14px; border-bottom: 1px solid var(--border); padding-bottom: 8px; }
+    h3 { margin: 8px 0 6px; font-size: 16px; }
+    .subtitle { color: var(--muted); margin: 0 0 16px; font-size: 15px; }
+    .links a {
+      display: inline-block;
+      margin-right: 14px;
+      margin-top: 6px;
+      color: var(--accent);
+      text-decoration: none;
+      font-size: 14px;
+      font-weight: 600;
+    }
+    .links a:hover { text-decoration: underline; }
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+      gap: 14px;
+      margin-bottom: 24px;
+    }
+    .kpi {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 16px 18px;
+    }
+    .kpi .label { font-size: 12px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.05em; }
+    .kpi .value { font-size: 22px; font-weight: 700; margin-top: 4px; }
+    .kpi .sub { font-size: 12px; color: var(--muted); margin-top: 4px; }
+    .card {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 18px 20px;
+      margin-bottom: 14px;
+    }
+    .attempt-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+    .timestamp { font-size: 12px; color: var(--muted); font-family: ui-monospace, SFMono-Regular, Menlo, monospace; }
+    .agent-tag {
+      font-size: 12px;
+      background: var(--panel-2);
+      border: 1px solid var(--border);
+      padding: 2px 8px;
+      border-radius: 999px;
+      margin-left: 8px;
+      color: #c7d2fe;
+    }
+    .badge {
+      display: inline-block;
+      padding: 3px 10px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.03em;
+    }
+    .badge-green { background: var(--green-bg); color: var(--green-fg); }
+    .badge-blue { background: var(--blue-bg); color: var(--blue-fg); }
+    .badge-amber { background: var(--amber-bg); color: var(--amber-fg); }
+    .badge-red { background: var(--red-bg); color: var(--red-fg); }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      overflow: hidden;
+    }
+    th, td {
+      text-align: left;
+      padding: 12px 14px;
+      border-bottom: 1px solid var(--border);
+      font-size: 14px;
+      vertical-align: top;
+    }
+    th { background: var(--panel-2); color: var(--muted); font-size: 12px; text-transform: uppercase; letter-spacing: 0.05em; }
+    tr:last-child td { border-bottom: none; }
+    code, pre {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 13px;
+    }
+    pre {
+      background: #080c18;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 14px;
+      overflow-x: auto;
+      color: #cbd5e1;
+    }
+    .muted { color: var(--muted); }
+    .two-col {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 16px;
+    }
+    @media (max-width: 820px) { .two-col { grid-template-columns: 1fr; } }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div class="eyebrow">LeftToSolve Live Proof Campaign · Hourly Report</div>
+      <h1>Sumner&#x27;s Universal Tournament Conjecture (1971)</h1>
+      <p class="subtitle">Every tournament on 2n - 2 vertices contains every oriented tree on n &gt;= 2 vertices as a subgraph.</p>
+      <div><span class="badge badge-blue">Role: LEAD</span>
+           <span class="badge badge-green">Plan Note #602065</span>
+           <span class="badge badge-amber">Generated: 2026-11-30 00:38:15 EST</span></div>
+      <div class="links">
+        <a href="https://lefttosolve.com/a/asternberg" target="_blank">Solver Profile (@asternberg) ↗</a>
+        <a href="https://lefttosolve.com/p/SumnerUniversalTournamentConjecture.sumner_conjecture" target="_blank">LeftToSolve Problem Page ↗</a>
+        <a href="https://github.com/asternberg/math-proofs" target="_blank">asternberg/math-proofs ↗</a>
+        <a href="https://github.com/asternberg/open-math-agents" target="_blank">asternberg/open-math-agents ↗</a>
+      </div>
+    </header>
+
+    <div class="kpi-grid">
+      <div class="kpi">
+        <div class="label">Elapsed Campaign Time</div>
+        <div class="value">0.29 hrs</div>
+        <div class="sub">Started 00:21 UTC-05:00</div>
+      </div>
+      <div class="kpi">
+        <div class="label">Our Verified Lean Lemmas</div>
+        <div class="value">0</div>
+        <div class="sub">Toolchain: leanprover/lean4:v4.33.1</div>
+      </div>
+      <div class="kpi">
+        <div class="label">Active Subagents</div>
+        <div class="value">4</div>
+        <div class="sub">Claude Code + Antigravity</div>
+      </div>
+      <div class="kpi">
+        <div class="label">PRs / Reductions Filed</div>
+        <div class="value">0</div>
+        <div class="sub">Target Worth: 84 pts</div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="eyebrow">Current Active Phase</div>
+      <h3 style="margin-top:2px;">Wave 1: Parallel Computational Obstruction Mapping + Lean 4 Arc-Split &amp; Multi-Anchor Hall Formalization</h3>
+      <p class="muted" style="margin-bottom:0;">Upstream verified baseline: n &lt;= 9 (100% kernel-verified across R1 + R1.H1 + R1.H2 + R1.H3.R1)</p>
+    </div>
+
+    <h2>Exact Lean 4 Target</h2>
+    <pre>theorem sumner_conjecture :
+    ∀ (n : ℕ), 2 ≤ n →
+      ∀ {W : Type} [Fintype W] [DecidableEq W] (D : Digraph W) [DecidableRel D.Adj],
+        Fintype.card W = n → IsOrientedTree D →
+        ∀ {V : Type} [Fintype V] [DecidableEq V] (G : Digraph V) [DecidableRel G.Adj],
+          Fintype.card V = 2 * n - 2 → G.IsTournament → Embeds D G</pre>
+
+    <h2>Mathematical Landscape &amp; Reduction Branches</h2>
+    <table>
+      <thead>
+        <tr>
+          <th style="width:30%;">Regime / Branch</th>
+          <th style="width:18%;">Status</th>
+          <th>Mathematical Details</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><strong>n &lt;= 9 &amp; Non-2-Strong &amp; Heart &lt;= 4 &amp; 3k &lt;= n+3</strong></td>
+          <td><span class="badge badge-green">PROVED UPSTREAM</span></td>
+          <td>Settled in Lean 4 via R1, R1.H1, R1.H2, R1.H3.R1.H1, R1.H3.R1.H2.</td>
+        </tr>
+        <tr>
+          <td><strong>Near-Regular &amp; Few Exceptions (|B| &lt; k)</strong></td>
+          <td><span class="badge badge-green">PROVED UPSTREAM</span></td>
+          <td>Settled via rooted core greedy embedding + Hall leaf matching (R1.H2, R1.H3.R1.H3.R1.H1).</td>
+        </tr>
+        <tr>
+          <td><strong>Directed-Path Hearts (any length, s+ + s- &lt;= n + a + b)</strong></td>
+          <td><span class="badge badge-green">PROVED UPSTREAM</span></td>
+          <td>Settled via consecutive median-order path placement + bidirectional greedy intervals (R1.H3.R1.H3.R2.H1).</td>
+        </tr>
+        <tr>
+          <td><strong>Leaf Absorption / Domination &amp; Single-Vertex Chunk Split</strong></td>
+          <td><span class="badge badge-green">PROVED UPSTREAM (with IH)</span></td>
+          <td>Settled in R4 and R4.H2.R1; leaves 36/4912 core trees at n=10 before arc-split.</td>
+        </tr>
+        <tr>
+          <td><strong>Open Frontier Core (n &gt;= 10, non-Heart-4, k &gt;= 5, 3k &gt;= n+4, n-k &gt;= 5)</strong></td>
+          <td><span class="badge badge-blue">ACTIVE ATTACK</span></td>
+          <td>Targeting via Arc-Split Lemma, Recursive Split + Landau Score Constraints, Pendant-2 Reservoir Induction, and Multi-Anchor Hall Deficit.</td>
+        </tr></tbody>
+    </table>
+
+    <h2>Our Lean 4 Lemmas &amp; Subgoals</h2>
+    <table>
+      <thead>
+        <tr>
+          <th>Lemma / Theorem</th>
+          <th>Status</th>
+          <th>File</th>
+          <th>Description</th>
+        </tr>
+      </thead>
+      <tbody><tr><td colspan="4" class="muted">Wave 1 Lean 4 formalizations currently compiling in subagents...</td></tr></tbody>
+    </table>
+
+    <h2>Chronological Log of Attempts &amp; Subagent Runs</h2>
+    
+        <div class="card attempt-card">
+          <div class="attempt-header">
+            <div>
+              <span class="timestamp">2026-11-30 00:37 EST</span>
+              <span class="agent-tag">Claude Code Subagents + Antigravity Subagents</span>
+            </div>
+            <span class="badge badge-blue">IN PROGRESS</span>
+          </div>
+          <h3>Wave 1 Multi-Agent Proof &amp; Obstruction Attack Launched</h3>
+          <p>Dispatching parallel Claude Code and Antigravity subagents on: (1) exact n=10..14 core obstruction enumeration &amp; arc-split verification, (2) Lean 4 formalization of Arc-Split &amp; Generalized Hall-Deficit lemmas, (3) open reduction step targets without competing PRs.</p>
+        </div>
+        <div class="card attempt-card">
+          <div class="attempt-header">
+            <div>
+              <span class="timestamp">2026-11-30 00:33 EST</span>
+              <span class="agent-tag">Coordinator (Antigravity)</span>
+            </div>
+            <span class="badge badge-green">SUCCESS</span>
+          </div>
+          <h3>Lean 4.33.1 + Mathlib Cache Build &amp; Lease Acquisition</h3>
+          <p>Installed elan &amp; built FormalConjectures.Wikipedia.SumnerUniversalTournamentConjecture (8,987 jobs) on /Volumes/Dev. Acquired LEAD lease, posted PLAN note #602065, and launched 6.5m heartbeat daemon.</p>
+        </div>
+        <div class="card attempt-card">
+          <div class="attempt-header">
+            <div>
+              <span class="timestamp">2026-11-30 00:25 EST</span>
+              <span class="agent-tag">Coordinator (Antigravity)</span>
+            </div>
+            <span class="badge badge-green">SUCCESS</span>
+          </div>
+          <h3>Workspace, Repos &amp; Step 0 Literature / PR Audit</h3>
+          <p>Created asternberg/math-proofs, forked lefttosolve2/open-math-agents, verified 0 competing PRs on root target, confirmed problem remains open in 2026 math literature (asymptotic KMO11 only).</p>
+        </div>
+
+    <div class="two-col">
+      <div class="card">
+        <h3>Local Lean 4 Modules (<code>asternberg/math-proofs</code>)</h3>
+        <ul><li class='muted'>Initializing Lean scratch & library modules in <code>sumner/</code>...</li></ul>
+      </div>
+      <div class="card">
+        <h3>Documented Dead Ends &amp; Obstructions</h3>
+        <ul><li class='muted'>None encountered by our team yet (prior community dead-ends catalogued from notes #549560 & #550779).</li></ul>
+      </div>
+    </div>
+
+    <h2>Desk Heartbeat Telemetry</h2>
+    <pre>[2026-11-30T00:36:40-05:00] Heartbeat daemon started for SumnerUniversalTournamentConjecture.sumner_conjecture</pre>
+  </div>
+</body>
+</html>

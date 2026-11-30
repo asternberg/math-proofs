@@ -1,8 +1,6 @@
-.DS_Store
 __pycache__/
 *.pyc
-.lake/
-*.olean
-*.ilean
-*.trace
-.env
+.DS_Store
+sumner/heartbeat.log
+sumner/claude_*_log.txt
+sumner/problem_api.json
