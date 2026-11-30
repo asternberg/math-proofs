@@ -15,7 +15,7 @@ For a component of size $s_i$ incident to $e_i$ crossing edges, exclude the oppo
 
 A component with $s_i\ge2$ fits even if all other components have already been placed. There are at least $2z-2+g-(z-s_i)-e_i$ available positions, which is at least $2s_i-2$ because $s_i+e_i\le z+1$ and $s_i+e_i\le z$ when $g=0$. A singleton also fits last if $e_i\le z-2+g$. If this bound fails, $g=1$ forces $e_i=p=c=z$, or $g=0$ forces $e_i=p=z-1$ and $c=z$. In either case all other crossing counts equal one by their sum. Since $z\ge3$, only one singleton can be exceptional. Place that singleton first, when it has at least one available position, then pack all remaining components. This constructs the embedding.
 
-Both the global cardinality of the backward matching and the orientations within $A$ and $B$ are unrestricted. Applications to arbitrary hosts still require finding a cut with the stated property. The numerical packing lemma and its per-component embedding interface are in `sumner/MatchingCutPacking.lean`. The application from a topological cut of the tree is given here as a written argument.
+Both the global cardinality of the backward matching and the orientations within $A$ and $B$ are unrestricted. Applications to arbitrary hosts still require finding a cut with the stated property. The numerical packing lemma and its per-component embedding interface are in `sumner/MatchingCutPacking.lean`. The full embedding theorem, including the topological cut and the component counts, is kernel-checked in `sumner/AlmostDominantCut.lean` and `sumner/MatchingCutCounts.lean`.
 
 ## A reserve from a sparse cut
 

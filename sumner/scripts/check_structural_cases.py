@@ -15,6 +15,7 @@ REDUCTION = "OMAReductions.R_SumnerUniversalTournamentConjecture_sumner_conjectu
 OMA_REVISION = "a2b80c4b04f8c21933b0fecad25966c73c632fc3"
 FORMAL_REVISION = "9097e2f90e66d2f6244209cb1c07f7120d17ec53"
 THEOREMS = {
+    "AlmostDominantCut": "SumnerAlmostDominant.embeds_of_matching_cut",
     "ReserveCut": "SumnerReserveCut.cut_lower_bound",
     "MatchingCutPacking": "MatchingCutPacking.exists_sigma_embedding",
     "BalancedCyclic": "SumnerBalancedCyclic.embeds_of_cyclic_partition",
