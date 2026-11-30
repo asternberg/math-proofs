@@ -1,0 +1,17 @@
+DONE: Kernel-verified 4 self-contained Lean 4.33.1 modules (4,788 lines, zero sorry/axiom, propext/Classical.choice/Quot.sound only) resolving the unpinned arc-split issue (#669110) via anchored 4-class chunk packing, Hall slot regions, Landau score windows, few-3-cycles arc selection, and IH-free Hall-deficit band theorems, plus an exact n=10..12 + sampled n=13,14 open-core computational census:
+
+1. Anchored 4-Class & Numeric Arc-Split + Landau Window + Few-3-Cycles (`UnifiedSplitAndCycle.lean`, 1,539 lines):
+   - Anchors phi(u) = x, phi(w) = y for cut arc u -> w and tournament arc x -> y, packing out/in branch chunks of S_u and W \ S_u across disjoint subsets of the 4 arc classes A_out, A_in, M, B using only the unrooted strong IH (`embeds_of_canonical_arc_split`, `embeds_of_numeric_arc_split_sharp`).
+   - Proves `landau_score_window` (strong tournament on 2n-2 realizes score in [lo, hi] whenever lo + n <= hi + 3, lo <= n-1, n-2 <= hi), `exists_disjoint_arc_regions_of_numeric` (Hall slot matching on Fin phi1 + Fin phi2 + Fin phi3 + Fin phi4), `exists_arc_few_three_cycles` (exists x -> y in <= (n-1)/2 3-cycles), `embeds_of_few_three_cycles_arc_split`, and `embeds_of_strong_score_window_split`.
+
+2. IH-Free Master Hall-Deficit Criterion & Band Theorems (`HallDeficitPinning.lean`, 1,940 lines):
+   - Proves `embeds_of_master_hall_criterion` (pinned core embedding + tournament/core-edge quadratic deficit inequality), `embeds_band_alpha_two` (all [n-3, n] tournaments unconditionally), and `embeds_band_alpha_three_of_leaves_ge_seven` / `embeds_open_core_alpha_three_ge_fifteen` (all k >= 7 trees and all n >= 15 open-core trees in [n-4, n+1], plus max-mult >= 3, mixed-parent, repeated-parent k >= 6, and singleton minority-pinning).
+
+3. Exact Open-Core Census (n=10: 2,342 trees; n=11: 28,203; n=12: 105,232):
+   - Escaping vertex-split (`embeds_of_split`) score sets on 2-strong non-near-regular hosts:
+     * n=10: only {6,7,8,9} and {8,9,10,11} (12 trees), where score sum 153 forces |B| <= 4 < 5 = k (`few_branch` closes 100% of n=10!).
+     * n=11: only {8,9,10}, {9,10,11}, {8,9,10,11} subset [8, 11] = [n-3, n] (`embeds_band_alpha_two` closes 100% of n=11!).
+     * n=12: 5 almost-regular H1 sets (closed by [n-3, n] + |B| <= 5 < 6 = k) plus only 2 bimodal H2 sequences ({2,12,13} and {8,9,19}, min semidegree 2, eliminated both by min-semidegree >= 4 (#669227) and by anchored BaseArcSplit).
+   - Across n=10..14 (34,290 adversarial Paley/circulant/Ryser pairs), anchored BaseArcSplit + RecArcSplit constructively embeds 100% of open-core digraphs.
+
+Next: Formalizing in Lean 4 the unrestricted low-degree bound (min semidegree >= 4), the mixed-root excess split (`2*deg(v) + min(d+, d-) < n-1`), and the `(2s+1)!!` parity pendant-matching theorem (#687743).

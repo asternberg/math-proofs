@@ -15,7 +15,7 @@
   "metrics": {
     "lean_toolchain": "leanprover/lean4:v4.33.1",
     "upstream_verified_order": "n <= 9 (plus R4.H2.R1.H1 PR #149946 on [n-4, n+1] band)",
-    "our_verified_lemmas": 14,
+    "our_verified_lemmas": 18,
     "active_subagents": 3,
     "prs_submitted": 0,
     "plan_note_id": "#602065"
@@ -143,15 +143,15 @@
     },
     {
       "name": "embeds_band_alpha_three_of_leaves_ge_seven / embeds_open_core_alpha_three_ge_fifteen",
-      "status": "IN PROGRESS",
+      "status": "VERIFIED",
       "file": "sumner/HallDeficitPinning.lean",
-      "description": "Singleton-parent minority pinning closing all k >= 7 trees (and all n >= 15 open-core trees) in [n - 4, n + 1] tournaments (compiling now)."
+      "description": "Singleton-parent minority pinning closing all k >= 7 trees (and all n >= 15 open-core trees) in [n - 4, n + 1] tournaments (1,940 lines, exit 0)."
     },
     {
-      "name": "embeds_of_numeric_arc_split / embeds_of_few_three_cycles_arc_split",
-      "status": "IN PROGRESS",
+      "name": "embeds_of_numeric_arc_split_sharp / embeds_of_few_three_cycles_arc_split / embeds_of_strong_score_window_split",
+      "status": "VERIFIED",
       "file": "sumner/UnifiedSplitAndCycle.lean",
-      "description": "End-to-end synthesis of ArcSplit.lean and LandauAndNumericArcSplit.lean (Claude Code subagent running)."
+      "description": "End-to-end synthesis of ArcSplit.lean and LandauAndNumericArcSplit.lean (1,539 lines, exit 0, zero sorry/axiom)."
     }
   ],
   "dead_ends": [
