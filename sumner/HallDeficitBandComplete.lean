@@ -33,13 +33,13 @@ private lemma adj_or_rev_tourn {V : Type*} {G : Digraph V} (hG : G.IsTournament)
   · exact Or.inl h
   · exact Or.inr (not_not.mp ((hG.2 u v hne).not.mp h))
 
-private lemma adj_or_rev_orient {W : Type*} {D : Digraph W} {T : SimpleGraph W}
+lemma adj_or_rev_orient {W : Type*} {D : Digraph W} {T : SimpleGraph W}
     (hO : D.IsOrientation T) {u v : W} (hT : T.Adj u v) : D.Adj u v ∨ D.Adj v u := by
   by_cases h : D.Adj u v
   · exact Or.inl h
   · exact Or.inr (not_not.mp ((hO.2 u v hT).not.mp h))
 
-private lemma degree_sum_finset {V : Type*} [DecidableEq V] {G : Digraph V}
+lemma degree_sum_finset {V : Type*} [DecidableEq V] {G : Digraph V}
     [DecidableRel G.Adj] (hG : G.IsTournament) (P : Finset V) (v : V) (hv : v ∈ P) :
     (P.filter (G.Adj v)).card + (P.filter (fun u => G.Adj u v)).card = P.card - 1 := by
   have hdisj : Disjoint (P.filter (G.Adj v)) (P.filter (fun u => G.Adj u v)) :=
@@ -247,7 +247,7 @@ private theorem degree_ge_two {W : Type} [Fintype W] [DecidableEq W]
       SimpleGraph.mem_neighborFinset]
     exact ⟨hxy, hxz⟩))
 
-private theorem unique_neighbor {W : Type} [Fintype W] [DecidableEq W]
+theorem unique_neighbor {W : Type} [Fintype W] [DecidableEq W]
     (T : SimpleGraph W) [DecidableRel T.Adj] {a b c : W} (ha : T.degree a = 1)
     (hab : T.Adj a b) (hac : T.Adj a c) : b = c := by
   by_contra hne
@@ -278,7 +278,7 @@ private theorem path_stays_in_core {W : Type} [Fintype W] [DecidableEq W]
     · exact ha
     · exact ih hpath.of_cons hb hc z hz'
 
-private theorem core_isTree {W : Type} [Fintype W] [DecidableEq W]
+theorem core_isTree {W : Type} [Fintype W] [DecidableEq W]
     (T : SimpleGraph W) [DecidableRel T.Adj] (hT : T.IsTree)
     (hc : Nonempty ({w : W | T.degree w ≠ 1} : Set W)) :
     (T.induce ({w : W | T.degree w ≠ 1} : Set W)).IsTree := by
@@ -304,7 +304,7 @@ private theorem path_of_adjacent_leaves {W : Type} [Fintype W] [DecidableEq W]
       have hno := (Walk.cons_isPath_iff _ _).mp hp |>.2
       exact (hno (List.mem_cons_of_mem _ q'.start_mem_support)).elim
 
-private theorem no_adjacent_leaves {W : Type} [Fintype W] [DecidableEq W]
+theorem no_adjacent_leaves {W : Type} [Fintype W] [DecidableEq W]
     (T : SimpleGraph W) [DecidableRel T.Adj] (hT : T.IsTree)
     (hc : Nonempty ({w : W | T.degree w ≠ 1} : Set W))
     {a b : ({w : W | T.degree w = 1} : Set W)} (hab : T.Adj a.val b.val) : False := by
@@ -314,7 +314,7 @@ private theorem no_adjacent_leaves {W : Type} [Fintype W] [DecidableEq W]
   · exact c.property (h.symm ▸ a.property)
   · exact c.property (h.symm ▸ b.property)
 
-private theorem leaf_parent_exists {W : Type} [Fintype W] [DecidableEq W]
+theorem leaf_parent_exists {W : Type} [Fintype W] [DecidableEq W]
     (T : SimpleGraph W) [DecidableRel T.Adj] (hT : T.IsTree)
     (hc : Nonempty ({w : W | T.degree w ≠ 1} : Set W))
     (a : ({w : W | T.degree w = 1} : Set W)) :

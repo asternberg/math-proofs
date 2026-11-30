@@ -127,6 +127,134 @@ private lemma place_part
     · simpa [h, f, hwl, hpl, hpc, parent, R] using hedge ⟨w, hwl⟩
     · simpa [h, f, hwl, hpl, hpc, parent, R] using hedge ⟨w, hwl⟩
 
+private theorem embeds_with_leaf_set_zero
+    {W V : Type} [Fintype W] [DecidableEq W] [Fintype V] [DecidableEq V]
+    {D : Digraph W} {T : SimpleGraph W} [DecidableRel T.Adj] (hO : D.IsOrientation T)
+    {G : Digraph V} (hG : G.IsTournament) (fallback : V)
+    (c : W → Fin 3) (hc : ∀ ⦃a b⦄, D.Adj a b → c b = c a + 1)
+    (g : V → Fin 3) (hg : ∀ a b, g b = g a + 1 → G.Adj a b)
+    (M : Finset W) (hMsub : M ⊆ (cell c 0).filter (fun w => T.degree w = 1))
+    (hroom : #(cell c 0 \ M) ≤ #(cell g 0))
+    (hother : ∀ i, i ≠ 0 → #(cell c i) ≤ #(cell g i) ∧
+      #(cell c i) + 2 * #M ≤ #(cell g i) + 1) : Embeds D G := by
+  classical
+  have hMc : ∀ w ∈ M, c w = 0 :=
+    fun w hw => mem_cell.mp (mem_filter.mp (hMsub hw)).1
+  have hMd : ∀ w ∈ M, T.degree w = 1 :=
+    fun w hw => (mem_filter.mp (hMsub hw)).2
+  have hp_ex : ∀ w ∈ M, ∃ p : W, T.Adj w p ∧ ∀ z, T.Adj w z → z = p := by
+    intro w hw
+    exact SimpleGraph.degree_eq_one_iff_existsUnique_adj.mp (hMd w hw)
+  choose p' hp' using hp_ex
+  let p (w : W) : W := if hw : w ∈ M then p' w hw else w
+  have hp : ∀ w ∈ M, T.Adj w (p w) ∧ ∀ z, T.Adj w z → z = p w := by
+    intro w hw
+    simpa [p, hw] using hp' w hw
+  have hp_color : ∀ w ∈ M, c (p w) ≠ 0 := by
+    intro w hw h0
+    have hwp := (hp w hw).1
+    by_cases hd : D.Adj w (p w)
+    · exact next_ne 0 (by simpa only [hMc w hw, h0] using (hc hd).symm)
+    · have hd' : D.Adj (p w) w := by
+        by_contra h
+        exact hd ((hO.2 w (p w) hwp).mpr h)
+      exact next_ne 0 (by simpa only [hMc w hw, h0] using (hc hd').symm)
+  have hp_keep : ∀ w ∈ M, p w ∉ M := fun w hw h => hp_color w hw (hMc _ h)
+  have hfit : ∀ i,
+      #(cell c i \ M) ≤ #(cell g i) ∧
+      #(cell c i \ M) + 2 * #(M.filter (fun w => c (p w) = i)) ≤ #(cell g i) + 1 := by
+    intro i
+    by_cases hi : i = 0
+    · subst i
+      have hz : M.filter (fun w => c (p w) = 0) = ∅ := by
+        rw [filter_eq_empty_iff]
+        intro w hw
+        exact hp_color w hw
+      rw [hz, card_empty]
+      constructor <;> omega
+    · have hcardC := card_le_card (sdiff_subset : cell c i \ M ⊆ cell c i)
+      have hcardL := card_filter_le M (fun w => c (p w) = i)
+      have hr := hother i hi
+      constructor <;> omega
+  choose F hFcolor hFinj hFarc using
+    fun i => place_part hG g i fallback c M p hp_keep (hfit i)
+  let c' : W → Fin 3 := fun w => if w ∈ M then c (p w) else c w
+  let f : W → V := fun w => F (c' w) w
+  have hf : ∀ w, g (f w) = c' w := fun w => hFcolor (c' w) w rfl
+  have heq : ∀ i w, c' w = i → f w = F i w := fun i w h => by rw [show f w = F (c' w) w from rfl, h]
+  refine ⟨⟨f, ?_⟩, ?_⟩
+  · intro a b hab
+    by_cases ha : a ∈ M
+    · have hb : b = p a := (hp a ha).2 b (hO.1 _ _ hab)
+      subst b
+      have hkeep := hp_keep a ha
+      have h1 : c (p a) = 1 := by simpa only [hMc a ha, zero_add] using hc hab
+      have ha' : c' a = 1 := by simp [c', ha, h1]
+      have hb' : c' (p a) = 1 := by simp [c', hkeep, h1]
+      rw [heq 1 a ha', heq 1 (p a) hb']
+      simpa using hFarc 1 a ha h1
+    · by_cases hb : b ∈ M
+      · have haeq : a = p b := (hp b hb).2 a (hO.1 _ _ hab).symm
+        subst a
+        have hkeep := hp_keep b hb
+        have h2 : c (p b) = 2 := eq_last_of_succ_zero _ ((hc hab).symm.trans (hMc b hb))
+        have ha' : c' (p b) = 2 := by simp [c', hkeep, h2]
+        have hb' : c' b = 2 := by simp [c', hb, h2]
+        rw [heq 2 (p b) ha', heq 2 b hb']
+        simpa using hFarc 2 b hb h2
+      · apply hg
+        rw [hf, hf]
+        simpa [c', ha, hb] using hc hab
+  · intro a b hab
+    have hc' : c' a = c' b := (hf a).symm.trans ((congrArg g hab).trans (hf b))
+    apply hFinj (c' b) hc' rfl
+    rwa [← heq (c' b) a hc', ← heq (c' b) b rfl]
+
+/-- Move exactly `t` leaves from one color class into their parents' classes. The bounds
+for each recipient allow all `t` leaves to arrive in that class. -/
+theorem embeds_after_moving_leaves
+    {W V : Type} [Fintype W] [DecidableEq W] [Fintype V] [DecidableEq V]
+    {D : Digraph W} {T : SimpleGraph W} [DecidableRel T.Adj] (hO : D.IsOrientation T)
+    {G : Digraph V} (hG : G.IsTournament) (fallback : V)
+    (c : W → Fin 3) (hc : ∀ ⦃a b⦄, D.Adj a b → c b = c a + 1)
+    (g : V → Fin 3) (hg : ∀ a b, g b = g a + 1 → G.Adj a b)
+    (j : Fin 3) (t : ℕ)
+    (hleaves : t ≤ #{w | c w = j ∧ T.degree w = 1})
+    (hroom : #{w | c w = j} ≤ #{v | g v = j} + t)
+    (hother : ∀ i, i ≠ j → #{w | c w = i} ≤ #{v | g v = i} ∧
+      #{w | c w = i} + 2 * t ≤ #{v | g v = i} + 1) : Embeds D G := by
+  classical
+  let c' (w : W) := c w - j
+  let g' (v : V) := g v - j
+  have hc' : ∀ ⦃a b⦄, D.Adj a b → c' b = c' a + 1 := by
+    intro a b hab
+    dsimp only [c']
+    rw [hc hab]
+    abel
+  have hg' : ∀ a b, g' b = g' a + 1 → G.Adj a b := by
+    intro a b h
+    apply hg
+    calc
+      g b = (g b - j) + j := (sub_add_cancel _ _).symm
+      _ = (g a - j + 1) + j := congrArg (fun i => i + j) h
+      _ = g a + 1 := by abel
+  have hzero : cell c' 0 = cell c j := by rw [show cell c' 0 = cell c (0 + j) from shifted_cell c j 0, zero_add]
+  have hzeroG : cell g' 0 = cell g j := by rw [show cell g' 0 = cell g (0 + j) from shifted_cell g j 0, zero_add]
+  have ht : t ≤ #((cell c' 0).filter (fun w => T.degree w = 1)) := by
+    rw [hzero]
+    simpa only [cell, filter_filter] using hleaves
+  obtain ⟨M, hM, hMcard⟩ := exists_subset_card_eq ht
+  refine embeds_with_leaf_set_zero hO hG fallback c' hc' g' hg' M hM ?_ ?_
+  · have hsub : M ⊆ cell c' 0 := fun _ hw => (mem_filter.mp (hM hw)).1
+    rw [card_sdiff_of_subset hsub, hzero, hzeroG, hMcard]
+    exact Nat.sub_le_iff_le_add.mpr hroom
+  · intro i hi
+    have hne : i + j ≠ j := fun h =>
+      hi (add_right_cancel (h.trans (zero_add j).symm))
+    rw [show cell c' i = cell c (i + j) from shifted_cell c j i,
+      show cell g' i = cell g (i + j) from shifted_cell g j i, hMcard]
+    exact hother (i + j) hne
+
 private theorem embeds_of_largest_zero
     {W V : Type} [Fintype W] [DecidableEq W] [Fintype V] [DecidableEq V]
     {D : Digraph W} {T : SimpleGraph W} [DecidableRel T.Adj]
@@ -176,92 +304,27 @@ private theorem embeds_of_largest_zero
     dsimp only [A, B]
     omega
   obtain ⟨M, hMsub, hMcard⟩ := exists_subset_card_eq htbound
-  have hMc : ∀ w ∈ M, c w = 0 :=
-    fun w hw => mem_cell.mp (mem_filter.mp (hMsub hw)).1
-  have hMd : ∀ w ∈ M, T.degree w = 1 :=
-    fun w hw => (mem_filter.mp (hMsub hw)).2
-  have hp_ex : ∀ w ∈ M, ∃ p : W, T.Adj w p ∧ ∀ z, T.Adj w z → z = p := by
-    intro w hw
-    exact SimpleGraph.degree_eq_one_iff_existsUnique_adj.mp (hMd w hw)
-  choose p' hp' using hp_ex
-  let p (w : W) : W := if hw : w ∈ M then p' w hw else w
-  have hp : ∀ w ∈ M, T.Adj w (p w) ∧ ∀ z, T.Adj w z → z = p w := by
-    intro w hw
-    simpa [p, hw] using hp' w hw
-  have hp_color : ∀ w ∈ M, c (p w) ≠ 0 := by
-    intro w hw h0
-    have hwp := (hp w hw).1
-    by_cases hd : D.Adj w (p w)
-    · exact next_ne 0 (by simpa only [hMc w hw, h0] using (hc hd).symm)
-    · have hd' : D.Adj (p w) w := by
-        by_contra h
-        exact hd ((hO.2 w (p w) hwp).mpr h)
-      exact next_ne 0 (by simpa only [hMc w hw, h0] using (hc hd').symm)
-  have hp_keep : ∀ w ∈ M, p w ∉ M := fun w hw h => hp_color w hw (hMc _ h)
-  have hfit : ∀ i,
-      #(cell c i \ M) ≤ #(cell g i) ∧
-      #(cell c i \ M) + 2 * #(M.filter (fun w => c (p w) = i)) ≤ #(cell g i) + 1 := by
-    intro i
-    by_cases hi : i = 0
-    · subst i
-      have hmA : M ⊆ A := fun w hw => (mem_filter.mp (hMsub hw)).1
-      have hz : M.filter (fun w => c (p w) = 0) = ∅ := by
-        rw [filter_eq_empty_iff]
-        intro w hw
-        exact hp_color w hw
-      change #(A \ M) ≤ #B ∧ #(A \ M) + 2 * #(M.filter _) ≤ #B + 1
-      rw [card_sdiff_of_subset hmA, hMcard, hz, card_empty]
-      omega
-    · have hcardC := card_le_card (sdiff_subset : cell c i \ M ⊆ cell c i)
-      have hcardL := card_filter_le M (fun w => c (p w) = i)
-      have hclass := hcmax i
-      have hcapacity := hhalf i
-      have hi12 := (color_cases i).resolve_left hi
-      have hotherC : #(cell c i) + #A ≤ n := by
-        rcases hi12 with rfl | rfl <;> dsimp only [A, n] <;> omega
-      by_cases hoversize : #B < #A
-      · have hotherG : Fintype.card V ≤ 2 * #B + #(cell g i) := by
-          rcases hi12 with rfl | rfl <;> dsimp only [B] <;> omega
-        constructor <;> omega
-      · have hm0 : #M = 0 := by omega
-        have hpair : #(cell c i) + #(cell c i) ≤ Fintype.card W :=
-          (Nat.add_le_add_left hclass _).trans hotherC
-        have hsmall : #(cell c i) ≤ Fintype.card W / 2 := by omega
-        have hfit := hsmall.trans hcapacity
-        constructor <;> omega
-  choose F hFcolor hFinj hFarc using
-    fun i => place_part hG g i fallback c M p hp_keep (hfit i)
-  let c' : W → Fin 3 := fun w => if w ∈ M then c (p w) else c w
-  let f : W → V := fun w => F (c' w) w
-  have hf : ∀ w, g (f w) = c' w := fun w => hFcolor (c' w) w rfl
-  have heq : ∀ i w, c' w = i → f w = F i w := fun i w h => by rw [show f w = F (c' w) w from rfl, h]
-  refine ⟨⟨f, ?_⟩, ?_⟩
-  · intro a b hab
-    by_cases ha : a ∈ M
-    · have hb : b = p a := (hp a ha).2 b (hO.1 _ _ hab)
-      subst b
-      have hkeep := hp_keep a ha
-      have h1 : c (p a) = 1 := by simpa only [hMc a ha, zero_add] using hc hab
-      have ha' : c' a = 1 := by simp [c', ha, h1]
-      have hb' : c' (p a) = 1 := by simp [c', hkeep, h1]
-      rw [heq 1 a ha', heq 1 (p a) hb']
-      simpa using hFarc 1 a ha h1
-    · by_cases hb : b ∈ M
-      · have haeq : a = p b := (hp b hb).2 a (hO.1 _ _ hab).symm
-        subst a
-        have hkeep := hp_keep b hb
-        have h2 : c (p b) = 2 := eq_last_of_succ_zero _ ((hc hab).symm.trans (hMc b hb))
-        have ha' : c' (p b) = 2 := by simp [c', hkeep, h2]
-        have hb' : c' b = 2 := by simp [c', hb, h2]
-        rw [heq 2 (p b) ha', heq 2 b hb']
-        simpa using hFarc 2 b hb h2
-      · apply hg
-        rw [hf, hf]
-        simpa [c', ha, hb] using hc hab
-  · intro a b hab
-    have hc' : c' a = c' b := (hf a).symm.trans ((congrArg g hab).trans (hf b))
-    apply hFinj (c' b) hc' rfl
-    rwa [← heq (c' b) a hc', ← heq (c' b) b rfl]
+  refine embeds_with_leaf_set_zero hO hG fallback c hc g hg M hMsub ?_ ?_
+  · have hmA : M ⊆ A := fun w hw => (mem_filter.mp (hMsub hw)).1
+    change #(A \ M) ≤ #B
+    rw [card_sdiff_of_subset hmA, hMcard]
+    omega
+  · intro i hi
+    have hclass := hcmax i
+    have hcapacity := hhalf i
+    have hi12 := (color_cases i).resolve_left hi
+    have hotherC : #(cell c i) + #A ≤ n := by
+      rcases hi12 with rfl | rfl <;> dsimp only [A, n] <;> omega
+    by_cases hoversize : #B < #A
+    · have hotherG : Fintype.card V ≤ 2 * #B + #(cell g i) := by
+        rcases hi12 with rfl | rfl <;> dsimp only [B] <;> omega
+      constructor <;> omega
+    · have hm0 : #M = 0 := by omega
+      have hpair : #(cell c i) + #(cell c i) ≤ Fintype.card W :=
+        (Nat.add_le_add_left hclass _).trans hotherC
+      have hsmall : #(cell c i) ≤ Fintype.card W / 2 := by omega
+      have hfit := hsmall.trans hcapacity
+      constructor <;> omega
 
 /-- Every oriented tree of order `n` embeds into a tournament of order `2n - 2`
 with a cyclic partition whose classes each have at least `n / 2` vertices. -/
