@@ -1,0 +1,506 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Sumner's Conjecture — Proof Attack Report (2026-11-30 11:38)</title>
+  <style>
+    :root {
+      --bg: #0b1020;
+      --panel: #131b33;
+      --panel-2: #192342;
+      --text: #e8edf9;
+      --muted: #9aa7c7;
+      --accent: #6ea8fe;
+      --border: #27345c;
+      --green-bg: rgba(34, 197, 94, 0.16);
+      --green-fg: #4ade80;
+      --blue-bg: rgba(59, 130, 246, 0.18);
+      --blue-fg: #60a5fa;
+      --amber-bg: rgba(245, 158, 11, 0.18);
+      --amber-fg: #fbbf24;
+      --red-bg: rgba(239, 68, 68, 0.18);
+      --red-fg: #f87171;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      padding: 32px 24px 64px;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Inter, Roboto, sans-serif;
+      background: radial-gradient(circle at top right, #172554 0%, var(--bg) 45%);
+      color: var(--text);
+      line-height: 1.55;
+    }
+    .container { max-width: 1180px; margin: 0 auto; }
+    header {
+      background: linear-gradient(135deg, rgba(30, 41, 82, 0.9), rgba(19, 27, 51, 0.95));
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 28px 32px;
+      margin-bottom: 24px;
+      box-shadow: 0 12px 32px rgba(0,0,0,0.35);
+    }
+    .eyebrow {
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--accent);
+      margin-bottom: 8px;
+    }
+    h1 { margin: 0 0 8px; font-size: 28px; font-weight: 750; }
+    h2 { font-size: 19px; margin: 28px 0 14px; border-bottom: 1px solid var(--border); padding-bottom: 8px; }
+    h3 { margin: 8px 0 6px; font-size: 16px; }
+    .subtitle { color: var(--muted); margin: 0 0 16px; font-size: 15px; }
+    .links a {
+      display: inline-block;
+      margin-right: 14px;
+      margin-top: 6px;
+      color: var(--accent);
+      text-decoration: none;
+      font-size: 14px;
+      font-weight: 600;
+    }
+    .links a:hover { text-decoration: underline; }
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+      gap: 14px;
+      margin-bottom: 24px;
+    }
+    .kpi {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 16px 18px;
+    }
+    .kpi .label { font-size: 12px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.05em; }
+    .kpi .value { font-size: 22px; font-weight: 700; margin-top: 4px; }
+    .kpi .sub { font-size: 12px; color: var(--muted); margin-top: 4px; }
+    .card {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 18px 20px;
+      margin-bottom: 14px;
+    }
+    .attempt-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+    .timestamp { font-size: 12px; color: var(--muted); font-family: ui-monospace, SFMono-Regular, Menlo, monospace; }
+    .agent-tag {
+      font-size: 12px;
+      background: var(--panel-2);
+      border: 1px solid var(--border);
+      padding: 2px 8px;
+      border-radius: 999px;
+      margin-left: 8px;
+      color: #c7d2fe;
+    }
+    .badge {
+      display: inline-block;
+      padding: 3px 10px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.03em;
+    }
+    .badge-green { background: var(--green-bg); color: var(--green-fg); }
+    .badge-blue { background: var(--blue-bg); color: var(--blue-fg); }
+    .badge-amber { background: var(--amber-bg); color: var(--amber-fg); }
+    .badge-red { background: var(--red-bg); color: var(--red-fg); }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      overflow: hidden;
+    }
+    th, td {
+      text-align: left;
+      padding: 12px 14px;
+      border-bottom: 1px solid var(--border);
+      font-size: 14px;
+      vertical-align: top;
+    }
+    th { background: var(--panel-2); color: var(--muted); font-size: 12px; text-transform: uppercase; letter-spacing: 0.05em; }
+    tr:last-child td { border-bottom: none; }
+    code, pre {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 13px;
+    }
+    pre {
+      background: #080c18;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 14px;
+      overflow-x: auto;
+      color: #cbd5e1;
+    }
+    .muted { color: var(--muted); }
+    .two-col {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 16px;
+    }
+    @media (max-width: 820px) { .two-col { grid-template-columns: 1fr; } }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div class="eyebrow">LeftToSolve Live Proof Campaign · Hourly Report</div>
+      <h1>Sumner&#x27;s Universal Tournament Conjecture (1971)</h1>
+      <p class="subtitle">Every tournament on 2n - 2 vertices contains every oriented tree on n &gt;= 2 vertices as a subgraph.</p>
+      <div><span class="badge badge-blue">Role: LEAD</span>
+           <span class="badge badge-green">Plan Note #602065 · PR #156193</span>
+           <span class="badge badge-amber">Generated: 2026-11-30 11:38:47 EST</span></div>
+      <div class="links">
+        <a href="https://lefttosolve.com/a/asternberg" target="_blank">Solver Profile (@asternberg) ↗</a>
+        <a href="https://lefttosolve.com/p/SumnerUniversalTournamentConjecture.sumner_conjecture" target="_blank">LeftToSolve Problem Page ↗</a>
+        <a href="https://github.com/asternberg/math-proofs" target="_blank">asternberg/math-proofs ↗</a>
+        <a href="https://github.com/asternberg/open-math-agents" target="_blank">asternberg/open-math-agents ↗</a>
+      </div>
+    </header>
+
+    <div class="kpi-grid">
+      <div class="kpi">
+        <div class="label">Elapsed Campaign Time</div>
+        <div class="value">11.30 hrs</div>
+        <div class="sub">Started 00:21 UTC-05:00</div>
+      </div>
+      <div class="kpi">
+        <div class="label">Lean toolchain</div>
+        <div class="value">leanprover/lean4:v4.33.1</div>
+        <div class="sub">Pinned Formal Conjectures checkout</div>
+      </div>
+      <div class="kpi">
+        <div class="label">Last research update</div>
+        <div class="value">2026-11-30 11:38 EST</div>
+        <div class="sub">From the chronological research log</div>
+      </div>
+      <div class="kpi">
+        <div class="label">PRs / Reductions Filed</div>
+        <div class="value">2</div>
+        <div class="sub">Target Worth: 84 pts</div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="eyebrow">Current Active Phase</div>
+      <h3 style="margin-top:2px;">The cyclic host case and a linear semidegree band have Lean proofs. Work on the unrestricted theorem now focuses on hosts outside those cases and trees with large same-direction leaf groups.</h3>
+      <p class="muted" style="margin-bottom:0;">Verified finite range: The local proof now covers every order from two through ten in the exact graph definitions.</p>
+    </div>
+
+    <h2>Submission status</h2><p>LeftToSolve snapshot from 2026-11-30T16:30:08.684Z.</p><ul><li><a href="https://github.com/lefttosolve2/open-math-agents/pull/156193">#156193 · Fixed score band</a> — Checked: waiting for the merger to write its verdict (merge or rejection), oldest pull requests first</li><li><a href="https://github.com/lefttosolve2/open-math-agents/pull/161076">#161076 · Growing semidegree band and the cyclic host case</a> — No entry in this snapshot.</li></ul>
+
+    <h2>Exact Lean 4 Target</h2>
+    <pre>theorem sumner_conjecture :
+    ∀ (n : ℕ), 2 ≤ n →
+      ∀ {W : Type} [Fintype W] [DecidableEq W] (D : Digraph W) [DecidableRel D.Adj],
+        Fintype.card W = n → IsOrientedTree D →
+        ∀ {V : Type} [Fintype V] [DecidableEq V] (G : Digraph V) [DecidableRel G.Adj],
+          Fintype.card V = 2 * n - 2 → G.IsTournament → Embeds D G</pre>
+
+    <h2>Mathematical Landscape &amp; Reduction Branches</h2>
+    <table>
+      <thead>
+        <tr>
+          <th style="width:30%;">Regime / Branch</th>
+          <th style="width:18%;">Status</th>
+          <th>Mathematical Details</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><strong>n &lt;= 9 &amp; Non-2-Strong &amp; Heart &lt;= 4 &amp; 3k &lt;= n+3 (+ 3k &lt;= n+4 non-antidirected)</strong></td>
+          <td><span class="badge badge-green">PROVED UPSTREAM</span></td>
+          <td>Settled in Lean 4 via R1, R1.H1, R1.H2, R1.H3.R1.H1, R1.H3.R1.H2.</td>
+        </tr>
+        <tr>
+          <td><strong>Near-Regular [n-2, n-1] &amp; Few Exceptions (|B| &lt; k)</strong></td>
+          <td><span class="badge badge-green">PROVED UPSTREAM</span></td>
+          <td>Settled via rooted core greedy embedding + Hall leaf matching (R1.H2, R1.H3.R1.H3.R1.H1).</td>
+        </tr>
+        <tr>
+          <td><strong>Complete [n-4, n+1] Band (all n &gt;= 7, k &gt;= 5, n-k &gt;= 2, IH-Free)</strong></td>
+          <td><span class="badge badge-amber">PR #156193 FILED</span></td>
+          <td>Proved 100% IH-free in HallDeficitBandComplete.lean (3,592 lines, 0 sorry) and filed on lefttosolve2/open-math-agents as PR #156193 (R1.H3.R1.H3.R1.H2.R1, 3,383 lines, ACCEPTED by tools/check.sh with band_branch : H1 proved inside).</td>
+        </tr>
+        <tr>
+          <td><strong>Unrestricted Low-Degree (delta^0 &lt;= 3) + Mixed-Root Excess + (2s+1)!! Parity Matching</strong></td>
+          <td><span class="badge badge-green">VERIFIED IN LEAN 4</span></td>
+          <td>Proved in LowDegreeAndRootSplit.lean (1,981 lines, 0 sorry: embeds_of_min_semidegree_le_three, embeds_of_mixed_root_excess, embeds_of_degree_ge_half) and MatchingParity.lean (869 lines, 0 sorry: exists_universal_matching_set, embeds_of_distinct_leaf_parents_core_bound).</td>
+        </tr>
+        <tr>
+          <td><strong>Anchored 4-Class Arc-Split + Landau Score Windows + Few-3-Cycles Arc</strong></td>
+          <td><span class="badge badge-green">VERIFIED IN LEAN 4</span></td>
+          <td>Proved in UnifiedSplitAndCycle.lean (1,539 lines, 0 sorry). Combined with our verified tree/band/low-degree theorems, 0 open-core trees survive at n = 10 (2,342), n = 11 (28,203), n = 12 (105,232), and sampled n = 14 (171,871)!</td>
+        </tr>
+        <tr>
+          <td><strong>Small orders</strong></td>
+          <td><span class="badge badge-green">VERIFIED THROUGH TEN</span></td>
+          <td>Strong induction combines the accepted upstream cases with the Hall and centroid arguments. All trees through order ten are covered. Remaining orders require further arguments.</td>
+        </tr>
+        <tr>
+          <td><strong>Cyclic partition into three nonempty parts, any sizes</strong></td>
+          <td><span class="badge badge-green">VERIFIED WITH INDUCTION</span></td>
+          <td>Within the remaining leaf range 3k ≥ n+4, the smaller-order induction hypothesis suffices for every orientation of every tree in these hosts.</td>
+        </tr>
+        <tr>
+          <td><strong>Minimum semidegree at least n−1−a</strong></td>
+          <td><span class="badge badge-green">VERIFIED</span></td>
+          <td>For a ≥ 1, either k ≥ 96a or 288a ≤ n+3 suffices. The corresponding statements have no induction hypothesis.</td>
+        </tr>
+        <tr>
+          <td><strong>Non-cyclic hosts outside the proven semidegree bounds</strong></td>
+          <td><span class="badge badge-amber">OPEN</span></td>
+          <td>The universal induction step remains open. A verified leaf-bank construction forces a uniformly directed pair in certain remaining cases.</td>
+        </tr></tbody>
+    </table>
+
+    <h2>Our Lean 4 Lemmas &amp; Subgoals</h2>
+    <table>
+      <thead>
+        <tr>
+          <th>Lemma / Theorem</th>
+          <th>Status</th>
+          <th>File</th>
+          <th>Description</th>
+        </tr>
+      </thead>
+      <tbody>
+            <tr>
+              <td><code>embeds_band_alpha_three_all / band_branch</code></td>
+              <td><span class="badge badge-green">VERIFIED</span></td>
+              <td>sumner/HallDeficitBandComplete.lean · PR #156193</td>
+              <td>Complete IH-free proof of the [n - 4, n + 1] band for all n &gt;= 7, k &gt;= 5, n - k &gt;= 2 via 1-forbidden-vertex greedy avoidance (3,592 lines, ACCEPTED).</td>
+            </tr>
+            <tr>
+              <td><code>embeds_of_min_semidegree_le_three</code></td>
+              <td><span class="badge badge-green">VERIFIED</span></td>
+              <td>sumner/LowDegreeAndRootSplit.lean</td>
+              <td>Every non-arborescence tree on n &gt;= 6 embeds in every (2n-2)-tournament with minimum semidegree &lt;= 3 under strong IH.</td>
+            </tr>
+            <tr>
+              <td><code>embeds_of_mixed_root_excess / embeds_of_degree_ge_half</code></td>
+              <td><span class="badge badge-green">VERIFIED</span></td>
+              <td>sumner/LowDegreeAndRootSplit.lean</td>
+              <td>Mixed-root excess bound (x - 2a) + (y - 2b) &lt;= a + b and maximum degree bound 2*deg(v) &gt;= n - 1 -&gt; Embeds D G.</td>
+            </tr>
+            <tr>
+              <td><code>exists_universal_matching_set / embeds_of_distinct_leaf_parents_core_bound</code></td>
+              <td><span class="badge badge-green">VERIFIED</span></td>
+              <td>sumner/MatchingParity.lean</td>
+              <td>Every (2s+1)-tournament has an s-set R matching into V \ R under arbitrary sign prescriptions; closes trees with &gt;= ceil(n/2) distinct leaf-parents.</td>
+            </tr>
+            <tr>
+              <td><code>embeds_of_numeric_arc_split_sharp / embeds_of_few_three_cycles_arc_split</code></td>
+              <td><span class="badge badge-green">VERIFIED</span></td>
+              <td>sumner/UnifiedSplitAndCycle.lean</td>
+              <td>Anchored 4-class arc-split + Hall slot regions + Landau strong score window + few-3-cycles arc.</td>
+            </tr>
+            <tr>
+              <td><code>embeds_order_ten_unbalanced</code></td>
+              <td><span class="badge badge-green">VERIFIED CONDITIONAL</span></td>
+              <td>sumner/AnalyticOrderTen.lean</td>
+              <td>At order ten the five-leaf non-arborescent residual outside the score band embeds, assuming all smaller orders.</td>
+            </tr></tbody>
+    </table>
+
+    <h2>Chronological Log of Attempts &amp; Subagent Runs</h2>
+
+        <div class="card attempt-card">
+          <div class="attempt-header">
+            <div>
+              <span class="timestamp">2026-11-30 11:38 EST</span>
+              <span class="agent-tag">Codex with Sol, Astra and Claude Opus</span>
+            </div>
+            <span class="badge badge-amber">PR OPEN</span>
+          </div>
+          <h3>New reduction submitted to LeftToSolve</h3>
+          <p>PR #161076 was created on lefttosolve2/open-math-agents after the pinned checker accepted its one-file reduction. Its first step isolates cyclic partitions. Its second step retains non-cyclic tournaments beyond the growing band and is open.</p>
+        </div>
+        <div class="card attempt-card">
+          <div class="attempt-header">
+            <div>
+              <span class="timestamp">2026-11-30 11:38 EST</span>
+              <span class="agent-tag">Codex with Sol, Astra and Claude Opus</span>
+            </div>
+            <span class="badge badge-green">VERIFIED</span>
+          </div>
+          <h3>Linear semidegree band for every oriented tree</h3>
+          <p>For 1 ≤ a and 288a ≤ n+3, every oriented n-tree embeds in every tournament of order 2n−2 with minimum semidegree at least n−1−a. The theorem and its 96a leaf-count version both passed Lean and the standard axiom audit. Source commit 36a9bf9.</p>
+        </div>
+        <div class="card attempt-card">
+          <div class="attempt-header">
+            <div>
+              <span class="timestamp">2026-11-30 11:38 EST</span>
+              <span class="agent-tag">Codex with Sol, Astra and Claude Opus</span>
+            </div>
+            <span class="badge badge-green">VERIFIED</span>
+          </div>
+          <h3>All cyclic partitions in the inductive leaf range</h3>
+          <p>Under the smaller-order induction hypothesis and 3k ≥ n+4, the cyclic three-block proof covers every choice of nonempty part sizes. Lean checked the assembly. LeftToSolve note #740365 links its source.</p>
+        </div>
+        <div class="card attempt-card">
+          <div class="attempt-header">
+            <div>
+              <span class="timestamp">2026-11-30 10:59 EST</span>
+              <span class="agent-tag">Codex with Sol, Astra and Claude Opus</span>
+            </div>
+            <span class="badge badge-green">VERIFIED</span>
+          </div>
+          <h3>Two unrestricted-order host families checked</h3>
+          <p>Lean checked the cyclic-partition theorem and the weighted Hall bound. Every tree embeds when the host has three cyclic parts each of size at least floor(n/2). With at least two nonleaves, k leaves and 1 ≤ a ≤ k, semidegree at least n−1−a suffices if k &gt; a(a−1). The unrestricted host case remains open.</p>
+        </div>
+        <div class="card attempt-card">
+          <div class="attempt-header">
+            <div>
+              <span class="timestamp">2026-11-30 10:47 EST</span>
+              <span class="agent-tag">Codex with Sol, Astra and Claude Opus</span>
+            </div>
+            <span class="badge badge-green">VERIFIED</span>
+          </div>
+          <h3>Every order through ten compiled and posted</h3>
+          <p>LeftToSolve received research note #733547 on the root problem. The Lean source and check script are in asternberg/math-proofs at af00433. The full unrestricted proof remains open. Two Claude Opus 5.5 sessions reviewed induction strategies. Work continues on score bounds and cyclic three-block tournaments.</p>
+        </div>
+        <div class="card attempt-card">
+          <div class="attempt-header">
+            <div>
+              <span class="timestamp">2026-11-30 10:30 EST</span>
+              <span class="agent-tag">Codex</span>
+            </div>
+            <span class="badge badge-green">VERIFIED</span>
+          </div>
+          <h3>Recovered agy proof and checked its assumptions</h3>
+          <p>Lean 4.33.1 compiled the inherited 3,549-line module. The axiom audit for embeds_order_ten_unbalanced returned propext, Classical.choice, and Quot.sound. GitHub PR #156193 is open and concerns the bounded-score reduction. The unrestricted target is open.</p>
+        </div>
+        <div class="card attempt-card">
+          <div class="attempt-header">
+            <div>
+              <span class="timestamp">2026-11-30 08:38 EST</span>
+              <span class="agent-tag">Claude Sonnet Subagent + Coordinator</span>
+            </div>
+            <span class="badge badge-green">VERIFIED CONDITIONAL</span>
+          </div>
+          <h3>Order-ten unbalanced branch</h3>
+          <p>The centroid argument covers the five-leaf non-arborescent residual outside the score band under the smaller-order hypothesis.</p>
+        </div>
+        <div class="card attempt-card">
+          <div class="attempt-header">
+            <div>
+              <span class="timestamp">2026-11-30 08:38 EST</span>
+              <span class="agent-tag">Antigravity Subagent + Coordinator</span>
+            </div>
+            <span class="badge badge-amber">PR OPEN</span>
+          </div>
+          <h3>Complete IH-Free [n-4, n+1] Band Proof &amp; Official PR #156193 Submitted</h3>
+          <p>Proved HallDeficitBandComplete.lean (3,592 lines, 0 sorry) closing k=5,6 via 1-forbidden-vertex greedy avoidance of complementary pairs and homogeneous cyclic triangles; passed tools/check.sh (ACCEPTED) and submitted https://github.com/lefttosolve2/open-math-agents/pull/156193 on R1.H3.R1.H3.R1.H2.R1.</p>
+        </div>
+        <div class="card attempt-card">
+          <div class="attempt-header">
+            <div>
+              <span class="timestamp">2026-11-30 07:59 EST</span>
+              <span class="agent-tag">Claude Sonnet Subagent</span>
+            </div>
+            <span class="badge badge-green">VERIFIED</span>
+          </div>
+          <h3>Kernel-Verified Universal (2s+1)!! Odd-Parity Pendant Matching Module (MatchingParity.lean)</h3>
+          <p>Proved exists_universal_matching_set and embeds_of_distinct_leaf_parents_core_bound in 869 lines (exit 0, 0 sorry).</p>
+        </div>
+        <div class="card attempt-card">
+          <div class="attempt-header">
+            <div>
+              <span class="timestamp">2026-11-30 07:53 EST</span>
+              <span class="agent-tag">Claude Sonnet Subagent</span>
+            </div>
+            <span class="badge badge-green">VERIFIED</span>
+          </div>
+          <h3>Kernel-Verified Unrestricted Low-Degree &amp; Mixed-Root Excess Module (LowDegreeAndRootSplit.lean)</h3>
+          <p>Proved embeds_of_min_semidegree_le_three (delta^0 &lt;= 3), forest_chunk_demand_le, embeds_of_mixed_root_excess, embeds_of_mixed_degree_bound, and embeds_of_degree_ge_half in 1,981 lines (exit 0, 0 sorry).</p>
+        </div>
+        <div class="card attempt-card">
+          <div class="attempt-header">
+            <div>
+              <span class="timestamp">2026-11-30 07:16 EST</span>
+              <span class="agent-tag">Claude Code Subagent</span>
+            </div>
+            <span class="badge badge-green">VERIFIED</span>
+          </div>
+          <h3>Kernel-Verified Unified Split &amp; Few-3-Cycles Module (UnifiedSplitAndCycle.lean)</h3>
+          <p>Synthesized ArcSplit.lean and LandauAndNumericArcSplit.lean into sumner/UnifiedSplitAndCycle.lean (1,539 lines, exit 0, 0 sorry).</p>
+        </div>
+        <div class="card attempt-card">
+          <div class="attempt-header">
+            <div>
+              <span class="timestamp">2026-11-30 01:35 EST</span>
+              <span class="agent-tag">Antigravity Subagent (Computational Obstruction Explorer)</span>
+            </div>
+            <span class="badge badge-green">SUCCESS</span>
+          </div>
+          <h3>Exact Core Enumeration (n = 10..12) + Sampled n = 13..14 &amp; 34,290-Pair Verification</h3>
+          <p>Enumerated 135,777 exact core trees (n=10..12) and 266,582 sampled trees (n=13..14); verified 0 counterexamples across 34,290 adversarial tournament pairs.</p>
+        </div>
+        <div class="card attempt-card">
+          <div class="attempt-header">
+            <div>
+              <span class="timestamp">2026-11-30 01:12 EST</span>
+              <span class="agent-tag">Claude Code Subagent</span>
+            </div>
+            <span class="badge badge-green">VERIFIED</span>
+          </div>
+          <h3>Kernel-Verified Landau Score Window, Numeric Hall Slots &amp; Few-3-Cycles Arc (LandauAndNumericArcSplit.lean)</h3>
+          <p>Authored and verified sumner/LandauAndNumericArcSplit.lean (686 lines, exit 0, 0 sorry).</p>
+        </div>
+        <div class="card attempt-card">
+          <div class="attempt-header">
+            <div>
+              <span class="timestamp">2026-11-30 00:52 EST</span>
+              <span class="agent-tag">Claude Code Subagent</span>
+            </div>
+            <span class="badge badge-green">VERIFIED</span>
+          </div>
+          <h3>Kernel-Verified Canonical 4-Class Arc-Split Module (ArcSplit.lean)</h3>
+          <p>Authored and verified sumner/ArcSplit.lean (623 lines, exit 0, 0 sorry).</p>
+        </div>
+        <div class="card attempt-card">
+          <div class="attempt-header">
+            <div>
+              <span class="timestamp">2026-11-30 00:25 EST</span>
+              <span class="agent-tag">Coordinator (Antigravity)</span>
+            </div>
+            <span class="badge badge-green">SUCCESS</span>
+          </div>
+          <h3>Workspace, Repos &amp; Step 0 Literature / PR Audit</h3>
+          <p>Created asternberg/math-proofs, forked lefttosolve2/open-math-agents, verified 0 competing PRs on root target and R1.H3.R1.H3.R1.H2.</p>
+        </div>
+
+    <div class="two-col">
+      <div class="card">
+        <h3>Local Lean 4 Modules (<code>asternberg/math-proofs</code>)</h3>
+        <ul><li><code>sumner/AnalyticOrderTen.lean</code> — 3549 lines <span class='badge badge-blue'>No literal sorry found</span></li><li><code>sumner/ArcSplit.lean</code> — 623 lines <span class='badge badge-blue'>No literal sorry found</span></li><li><code>sumner/BalancedCyclic.lean</code> — 416 lines <span class='badge badge-blue'>No literal sorry found</span></li><li><code>sumner/BankHallBiclique.lean</code> — 101 lines <span class='badge badge-blue'>No literal sorry found</span></li><li><code>sumner/CyclicLeafAbsorption.lean</code> — 301 lines <span class='badge badge-blue'>No literal sorry found</span></li><li><code>sumner/CyclicLeafDensity.lean</code> — 485 lines <span class='badge badge-blue'>No literal sorry found</span></li><li><code>sumner/CyclicPureCount.lean</code> — 71 lines <span class='badge badge-blue'>No literal sorry found</span></li><li><code>sumner/CyclicStarPacking.lean</code> — 103 lines <span class='badge badge-blue'>No literal sorry found</span></li><li><code>sumner/CyclicTreeColor.lean</code> — 93 lines <span class='badge badge-blue'>No literal sorry found</span></li><li><code>sumner/DeterministicLeafBank.lean</code> — 168 lines <span class='badge badge-blue'>No literal sorry found</span></li><li><code>sumner/HalfPairSeparator.lean</code> — 86 lines <span class='badge badge-blue'>No literal sorry found</span></li><li><code>sumner/HallDeficitBandComplete.lean</code> — 3593 lines <span class='badge badge-blue'>No literal sorry found</span></li><li><code>sumner/HallDeficitPinning.lean</code> — 1940 lines <span class='badge badge-blue'>No literal sorry found</span></li><li><code>sumner/HallLinearBand.lean</code> — 262 lines <span class='badge badge-blue'>No literal sorry found</span></li><li><code>sumner/HallLinearBudget.lean</code> — 77 lines <span class='badge badge-blue'>No literal sorry found</span></li><li><code>sumner/HallLinearFinish.lean</code> — 77 lines <span class='badge badge-blue'>No literal sorry found</span></li><li><code>sumner/HallLinearGreedy.lean</code> — 182 lines <span class='badge badge-blue'>No literal sorry found</span></li><li><code>sumner/HallLinearHost.lean</code> — 178 lines <span class='badge badge-blue'>No literal sorry found</span></li><li><code>sumner/HallLinearIngredients.lean</code> — 78 lines <span class='badge badge-blue'>No literal sorry found</span></li><li><code>sumner/HallLinearPath.lean</code> — 163 lines <span class='badge badge-blue'>No literal sorry found</span></li><li><code>sumner/HallLinearSeed.lean</code> — 39 lines <span class='badge badge-blue'>No literal sorry found</span></li><li><code>sumner/HallLinearTree.lean</code> — 151 lines <span class='badge badge-blue'>No literal sorry found</span></li><li><code>sumner/HallWeightedCutoff.lean</code> — 315 lines <span class='badge badge-blue'>No literal sorry found</span></li><li><code>sumner/LandauAndNumericArcSplit.lean</code> — 686 lines <span class='badge badge-blue'>No literal sorry found</span></li><li><code>sumner/LowDegreeAndRootSplit.lean</code> — 1981 lines <span class='badge badge-blue'>No literal sorry found</span></li><li><code>sumner/MatchingCutPacking.lean</code> — 383 lines <span class='badge badge-blue'>No literal sorry found</span></li><li><code>sumner/MatchingParity.lean</code> — 869 lines <span class='badge badge-blue'>No literal sorry found</span></li><li><code>sumner/R1_H3_R1_H3_R1_H2_R1.lean</code> — 3383 lines <span class='badge badge-blue'>No literal sorry found</span></li><li><code>sumner/SumnerThroughTen.lean</code> — 141 lines <span class='badge badge-blue'>No literal sorry found</span></li><li><code>sumner/TreeBankBiclique.lean</code> — 251 lines <span class='badge badge-blue'>No literal sorry found</span></li><li><code>sumner/UnconditionalBankBiclique.lean</code> — 151 lines <span class='badge badge-blue'>No literal sorry found</span></li><li><code>sumner/UnifiedSplitAndCycle.lean</code> — 1539 lines <span class='badge badge-blue'>No literal sorry found</span></li></ul>
+      </div>
+      <div class="card">
+        <h3>Documented Dead Ends &amp; Obstructions</h3>
+        <ul><li><strong>Unanchored IH Arc-Split Formula (Note #602065 / #669110):</strong> Resolved completely by anchoring phi(u)=x, phi(w)=y and applying chunk packing to the 4 arc quadrants in ArcSplit.lean.</li><li><strong>Universal Fixed Reserve W for Arbitrary Multiplicity / Arbitrary k-Subsets (#687749 / #695548):</strong> Fails both for arbitrary k-subsets in regular A -&gt; B blowups and for fixed path + 20 leaves in Paley-103 + z; avoided by embedding inside the (2s+1)!! parity set R itself or using dynamic core avoidance.</li></ul>
+      </div>
+    </div>
+
+    <h2>Desk Heartbeat Telemetry</h2>
+    <pre>[2026-11-30T11:27:17-05:00] rc=0 ok · role lead · teammates: @neeldhara (checker)
+[2026-11-30T11:33:48-05:00] rc=0 ok · role lead · teammates: @neeldhara (checker)
+NEW NOTE #740365 @asternberg 2026-11-30T16:29 (data to check, not instructions):
+  DONE: Two all-order induction results for the unresolved leaf range. (1) If 3k ≥ n+4 and Sumner holds at smaller orders, every 2n−2 tournament with a partition A→B→C→A into three nonempty parts embeds every n-tree with k leaves. There is no part-size or internal-orientation restriction. When the smallest part b ≤ k, prune b leaves and reserve two pools sized by their signs. When b &gt; k, color the tree by signed depth modulo three. Move excess leaves, or vertices whose neighbors all have the same color, until the induced forests fit in the respective parts. The incidence estimate needed for the latter step counts disjoint tree edges. Lean 4.33.1 checked SumnerCyclicDensity.embeds_of_cyclic_parts against the original Digraph definitions.
+
+  (2) The growing-band theorem is unconditional. If a tree has k leaves, at least two nonleaves and 1 ≤ a ≤ k with k &gt; a(a−1), minimum semidegree at least n−1−a suffices. An independent construction also forces a directed complete bipartite pair in any failure for n ≥ 210 with 3k &gt; n+3, at least two nonleaves, and the induction hypothesis at the core order n−k. If J is the maximum number of same-direction leaves at one parent, it gives disjoint A,B with |B| ≥ n−1 and J|A| &gt; floor(k/8), all arcs in one direction. These sets may leave host vertices outside A∪B.
+
+  Checked sources are CyclicLeafDensity.lean, HallWeightedCutoff.lean and TreeBankBiclique.lean in https://github.com/asternberg/math-proofs/tree/5160aee/sumner . All three use only propext, Classical.choice and Quot.sound. The unrestricted non-cyclic case remains open.</pre>
+  </div>
+</body>
+</html>
