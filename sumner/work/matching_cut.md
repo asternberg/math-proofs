@@ -28,3 +28,5 @@ $$
 Every outside vertex with fewer than $j$ outneighbors in $S$ receives at least $\ell-j+1$ arcs from $S$. If the inequality fails, there are at most $2j-\ell$ such vertices. Add them to $S$, pad to $2j$ vertices, and invoke the established out-leaf absorption lemma. Reversing all arcs handles in-leaves.
 
 For fixed $\ell$, taking the $\ell$ smallest outdegrees minimizes the outgoing cut size. The sum of these scores counts $\binom{\ell}{2}$ internal arcs and every outgoing cross-edge once. The score-sequence search now tests this inequality and its reversal. Testing all 32,768 labeled tournaments on six vertices produced 95,664 certificates across three signed-leaf profiles. Each certificate was checked by constructing its reserve directly.
+
+The stronger Lean statement `SumnerReserveCut.robust_cut_neighbors` counts deficient outside vertices directly. More than $2j-\ell$ outsiders must have fewer than $j$ outneighbors in $S$. When $\ell=j$, this forces at least $j+1$ distinct outsiders to receive an arc from $S$.
