@@ -27,6 +27,7 @@ from splits_and_scores import (
     compute_all_branch_masks,
     enumerate_avoiding_scores,
     precompute_tree_arc_demands,
+    reserve_cut_certificate,
     universal_threshold_rec_vertex,
     vertex_split_windows_base,
 )
@@ -439,6 +440,7 @@ def classify_embedding_mechanisms(
         "RecArcSplit": m_rec_arc,
         "HallFewBranch": m_hall,
         "PathHeart": m_ph,
+        "ReserveCut": reserve_cut_certificate(tuple(sorted(degs)), ot.k_out, ot.k_in) is not None,
         "AbsorbingLeavesJ1": m_abs,
     }
 
@@ -546,6 +548,7 @@ def run_adversarial_campaign(
         "RecArcSplit": 0,
         "HallFewBranch": 0,
         "PathHeart": 0,
+        "ReserveCut": 0,
         "AbsorbingLeavesJ1": 0,
         "AnyKnownConstructive": 0,
         "ExplicitBacktrackOnly": 0,
@@ -558,6 +561,7 @@ def run_adversarial_campaign(
         "5_HallFewBranch": 0,
         "6_AbsorbingLeavesJ1": 0,
         "7_PathHeart": 0,
+        "7b_ReserveCut": 0,
         "8_ExplicitBacktrackOnly": 0,
     }
     by_family_tested: Dict[str, int] = {}
@@ -598,6 +602,8 @@ def run_adversarial_campaign(
                 primary_priority_counts["6_AbsorbingLeavesJ1"] += 1
             elif mechs["PathHeart"]:
                 primary_priority_counts["7_PathHeart"] += 1
+            elif mechs["ReserveCut"]:
+                primary_priority_counts["7b_ReserveCut"] += 1
             else:
                 primary_priority_counts["8_ExplicitBacktrackOnly"] += 1
 

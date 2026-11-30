@@ -14,7 +14,7 @@ from __future__ import annotations
 from collections import deque
 from functools import lru_cache
 import time
-from typing import Dict, List, Optional, Set, Tuple
+from typing import Dict, List, NamedTuple, Optional, Set, Tuple
 
 from core_trees import (
     OrientedTree,
@@ -28,6 +28,41 @@ from core_trees import (
 # ---------------------------------------------------------------------------
 # 1. Exact Tournament Score Sequence Counting & Constrained Enumeration
 # ---------------------------------------------------------------------------
+
+class ReserveCutWitness(NamedTuple):
+    sign: str
+    leaves: int
+    prefix_size: int
+    crossing_edges: int
+    required_edges: int
+
+
+@lru_cache(maxsize=8192)
+def reserve_cut_certificate(scores: Tuple[int, ...], out_leaves: int,
+                            in_leaves: int) -> Optional[ReserveCutWitness]:
+    """Find a violation of ReserveCut.cut_lower_bound under smaller-order Sumner.
+
+    A fixed-size set minimizes its outgoing cut by taking the lowest scores:
+    its summed scores count all internal pairs once. Reversal gives the same
+    criterion on indegrees for leaves pointing toward their parents.
+    """
+    host_size = len(scores)
+    tree_order = host_size // 2 + 1
+    for sign, degrees, available in (
+        ("out", scores, out_leaves),
+        ("in", tuple(host_size - 1 - d for d in scores), in_leaves),
+    ):
+        limit = min(available, tree_order - 2)
+        degree_sum = 0
+        for size, score in enumerate(sorted(degrees)[:2 * limit], 1):
+            degree_sum += score
+            crossing = degree_sum - size * (size - 1) // 2
+            for leaves in range((size + 1) // 2, min(size, limit) + 1):
+                required = (2 * leaves - size + 1) * (size - leaves + 1)
+                if crossing < required:
+                    return ReserveCutWitness(sign, leaves, size, crossing, required)
+    return None
+
 
 def count_score_sequences_dp(M: int) -> Dict[str, int]:
     """
@@ -1071,7 +1106,8 @@ def analyze_order_n(n: int, core_trees: List[OrientedTree]) -> dict:
                 if digraph_escapes_arc_split_search(specs_rec, sc) is not None:
                     surviving_after_arc_rec_digraph += 1
                     arc_elim_reasons_rec["none"] += 1
-                    if ne >= ot.k and not ot.has_path_heart:
+                    if (ne >= ot.k and not ot.has_path_heart
+                            and reserve_cut_certificate(tuple(sc), ot.k_out, ot.k_in) is None):
                         surviving_combined_all += 1
                 else:
                     arc_elim_reasons_rec["digraph_alpha"] += 1
