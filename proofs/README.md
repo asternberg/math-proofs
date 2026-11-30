@@ -2,6 +2,12 @@
 
 Each file uses the target, imports and filename expected by the Left to Solve checker. The proof source and the checker verdict are paired by problem ID.
 
+## OEIS A330745
+
+This certificate formalizes J. Lowell’s 2021 counterexample. The 64th term of A019505 has 63,360 divisors. A smaller integer has 64,512, excluding that term from the highly composite numbers. Lean checks the recurrence and both divisor counts. The proposed A330745 statement uses this comparison between the sequences before primorial deflation. [Lowell’s observation in A019505](https://oeis.org/A019505) · [A330745](https://oeis.org/A330745) · [Statement PR #121400](https://github.com/lefttosolve2/open-math-agents/pull/121400)
+
+Replay at checker revision `f1b893b9d9d9d9418a568c90156b03bd99faebc4` with the archived statement and `bash tools/check.sh proofs/oeis-a330745.lean`. [Statement](statements/oeis-a330745.lean) · [Disproof](oeis-a330745.lean) · [Verdict](verdicts/oeis-a330745.json)
+
 ## MathOverflow 512682
 
 Oisin Robinson reported that the integer calculation gives nontrivial first cohomology, correcting his rational calculation. The Lean disproof supplies an explicit integral cocycle for the five-dimensional unit lattice in the proposed statement. Half the displacement of `(0, −1, 0, 0, −1)` gives an odd last coordinate at a reflection. Every integral coboundary gives an even last coordinate there. [Robinson’s earlier answer](https://mathoverflow.net/a/512736) · [Statement PR #161219](https://github.com/lefttosolve2/open-math-agents/pull/161219)
