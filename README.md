@@ -9,4 +9,4 @@ Formal mathematical proofs, Lean 4 explorations, computational experiments, and 
 
 ## Repository Structure
 - `sumner/` — Mathematical notes, computational scripts, Lean 4 helper lemmas, and subagent findings on Sumner's Conjecture and its reduction tree.
-- `reports/` — Hourly HTML progress reports (`reports/latest.html` and timestamped snapshots).
+- `reports/` — Hourly HTML progress reports. Open [report.html](report.html) for the current report. The generator also keeps `reports/latest.html` and timestamped snapshots.

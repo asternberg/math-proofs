@@ -3,14 +3,19 @@
 import datetime
 import html
 import json
-import os
+import tempfile
 from pathlib import Path
 
-ROOT = Path("/Users/assafsternberg/code/math-proofs")
+ROOT = Path(__file__).resolve().parent.parent
 PROGRESS_FILE = ROOT / "sumner" / "progress.json"
 HEARTBEAT_LOG = ROOT / "sumner" / "heartbeat.log"
 REPORTS_DIR = ROOT / "reports"
-OMA_PROOF = Path("/Users/assafsternberg/code/open-math-agents/proofs/SumnerUniversalTournamentConjecture.sumner_conjecture.lean")
+def write_report(path: Path, contents: str) -> None:
+    with tempfile.NamedTemporaryFile(mode="w", encoding="utf-8", dir=path.parent, delete=False) as tmp:
+        tmp.write(contents)
+    rendered = Path(tmp.name)
+    rendered.chmod(0o644)
+    rendered.replace(path)
 
 
 def badge_class(status: str) -> str:
@@ -284,9 +289,9 @@ def main() -> None:
         <div class="sub">Toolchain: {html.escape(str(metrics.get('lean_toolchain', '')))}</div>
       </div>
       <div class="kpi">
-        <div class="label">Active Subagents</div>
-        <div class="value">{metrics.get('active_subagents', 0)}</div>
-        <div class="sub">Claude Code + Antigravity</div>
+        <div class="label">Last research update</div>
+        <div class="value">{html.escape(data['attempts'][-1]['timestamp'])}</div>
+        <div class="sub">From the chronological research log</div>
       </div>
       <div class="kpi">
         <div class="label">PRs / Reductions Filed</div>
@@ -355,10 +360,12 @@ def main() -> None:
 </html>
 """
 
+    doc = "\n".join(line.rstrip() for line in doc.splitlines()) + "\n"
     latest = REPORTS_DIR / "latest.html"
     snap = REPORTS_DIR / f"report-{now.strftime('%Y%m%d-%H%M')}.html"
-    latest.write_text(doc, encoding="utf-8")
-    snap.write_text(doc, encoding="utf-8")
+    write_report(ROOT / "report.html", doc)
+    write_report(latest, doc)
+    write_report(snap, doc)
     print(f"Wrote {latest} and {snap}")
 
 
