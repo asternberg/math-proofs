@@ -2,6 +2,18 @@
 
 Each file uses the target, imports and filename expected by the Left to Solve checker. The proof source and the checker verdict are paired by problem ID.
 
+## MathOverflow 447306
+
+The proposed strict packing-density improvement is impossible. Reducing every center coordinate modulo two gives a binary code of minimum Hamming distance four. For any two different parity words at distance at most three, signs on their odd coordinates give a checkerboard coset representative of squared norm at most three. At most two separated centers can map to each parity word, which gives the claimed density bound in every dimension. [Original question](https://mathoverflow.net/questions/447306) · [Statement PR #162530](https://github.com/lefttosolve2/open-math-agents/pull/162530)
+
+Replay with the archived statement and `bash tools/check.sh proofs/mo-447306.lean` at checker revision `f1b893b9d9d9d9418a568c90156b03bd99faebc4`. [Statement](statements/mo-447306.lean) · [Disproof](mo-447306.lean) · [Verdict](verdicts/mo-447306.json)
+
+## MathOverflow 422857
+
+Comparing coefficients of the three polynomial identities gives equations for the derivatives of each coefficient function. Eliminating the auxiliary functions and differentiating yields the stated Camassa–Holm recurrence for every allowed index. [Original question](https://mathoverflow.net/questions/422857) · [Statement PR #162222](https://github.com/lefttosolve2/open-math-agents/pull/162222)
+
+Replay with the archived statement and `bash tools/check.sh proofs/mo-422857.lean` at checker revision `f1b893b9d9d9d9418a568c90156b03bd99faebc4`. [Statement](statements/mo-422857.lean) · [Proof](mo-422857.lean) · [Verdict](verdicts/mo-422857.json)
+
 ## MathOverflow 288164
 
 Splitting the indices for `P(X) = X + 2` into even and odd indices gives the two progressions `2X + 2` and `2X + 1`. Their counts add exactly. If the proposed asymptotic held for every polynomial, then with the positive irrational parameter √2 and exponent 2, the same normalized count would converge both to 2 and to √2. This refutes the universal formula in Problem 2 of the original post. [Original question](https://mathoverflow.net/questions/288164) · [Statement PR #156762](https://github.com/lefttosolve2/open-math-agents/pull/156762)
