@@ -24,7 +24,7 @@ cp "$upstream_dir/reductions/$source_prefix.R1.lean" "$build_dir/$reduction.lean
 sed 's/^theorem OMA\.solution /theorem OMA.sumnerFewLeavesSolution /' \
   "$upstream_dir/proofs/$source_prefix.R1.H1.lean" > "$build_dir/SumnerFewLeaves.lean"
 
-modules=(HallDeficitBandComplete LowDegreeAndRootSplit HallWeightedCutoff
+modules=(HallDeficitBandComplete HallWeightedCutoff
   HallLinearIngredients HallLinearBudget HallLinearTree HallLinearGreedy HallLinearFinish
   HallLinearPath HallLinearHost HallLinearSeed HallLinearBand)
 for module in "${modules[@]}"; do

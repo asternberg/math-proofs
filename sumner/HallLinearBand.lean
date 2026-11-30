@@ -105,7 +105,7 @@ theorem embeds_of_linear_dense_leaf_band {n a : ℕ} (ha : 1 ≤ a)
     rw [Fintype.card_coe, Fintype.card_coe]
     exact (Nat.mul_le_mul_left 3 hSq).trans (setup.highCapacity major)
   obtain ⟨seed, hSeedInj⟩ := embeds_acyclic_orientation_of_three_mul Ds hST.isAcyclic hSO Gs
-    (SumnerLowDegree.isTournament_induce hG H) hSeedCapacity
+    (OMA.R_SumnerUniversalTournamentConjecture_sumner_conjecture_R1.isTournament_induce hG H) hSeedCapacity
   obtain ⟨s₀⟩ := hSNonempty
   let initial (u : C) : V := if hu : u ∈ S then (seed ⟨u, hu⟩).val else (seed s₀).val
   have hInitial (u : C) (hu : u ∈ S) : initial u = (seed ⟨u, hu⟩).val := dif_pos hu

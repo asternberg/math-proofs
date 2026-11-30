@@ -1,4 +1,3 @@
-import LowDegreeAndRootSplit
 import SumnerFewLeaves
 
 /-!
@@ -20,9 +19,9 @@ theorem embeds_acyclic_orientation_of_three_mul
     (hV : 3 * Fintype.card W ≤ Fintype.card V) : Embeds D G := by
   classical
   by_cases hn : 2 ≤ Fintype.card W
-  · obtain ⟨D', hle, htree⟩ := SumnerLowDegree.exists_orientedTree_of_acyclic D hT hO
+  · obtain ⟨D', hle, htree⟩ := OMA.R_SumnerUniversalTournamentConjecture_sumner_conjecture_R1.exists_orientedTree_of_acyclic D hT hO
     have : DecidableRel D'.Adj := fun _ _ => Classical.propDecidable _
-    apply SumnerLowDegree.embeds_of_le_subdigraph hle
+    apply OMA.R_SumnerUniversalTournamentConjecture_sumner_conjecture_R1.embeds_of_le_subdigraph hle
     apply ProofWork.DrossHavet.embeds_dross_havet_three_halves hn D' rfl htree G hG
     have hcount := Finset.card_le_univ (Finset.univ.filter (fun w : W =>
       (Finset.univ.filter (fun z : W => D'.Adj w z ∨ D'.Adj z w)).card = 1))
