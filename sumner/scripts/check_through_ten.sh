@@ -57,6 +57,9 @@ for index in "${!modules[@]}"; do
 done
 (( failed == 0 ))
 
+cp "$sumner_dir/SumnerInductionStep.lean" "$build_dir/"
+check_module SumnerInductionStep
+
 cp "$sumner_dir/SumnerThroughTen.lean" "$build_dir/"
 check_module SumnerThroughTen
 

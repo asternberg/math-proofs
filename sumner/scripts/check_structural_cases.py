@@ -15,6 +15,7 @@ REDUCTION = "OMAReductions.R_SumnerUniversalTournamentConjecture_sumner_conjectu
 OMA_REVISION = "a2b80c4b04f8c21933b0fecad25966c73c632fc3"
 FORMAL_REVISION = "9097e2f90e66d2f6244209cb1c07f7120d17ec53"
 THEOREMS = {
+    "SumnerThroughEleven": "SumnerOrderEleven.sumner_through_eleven",
     "AlmostDominantCut": "SumnerAlmostDominant.embeds_of_matching_cut",
     "ReserveCut": "SumnerReserveCut.cut_lower_bound",
     "MatchingCutPacking": "MatchingCutPacking.exists_sigma_embedding",
@@ -64,9 +65,13 @@ def run():
             if module.startswith(REDUCTION):
                 suffix = module.removeprefix(REDUCTION).replace("_", ".")
                 source = upstream_source(f"reductions/{PROBLEM}.{suffix}.lean")
-            elif module == "SumnerFewLeaves":
-                source = upstream_source(f"proofs/{PROBLEM}.R1.H1.lean").replace(
-                    "theorem OMA.solution ", "theorem OMA.sumnerFewLeavesSolution ")
+            elif module in {"SumnerFewLeaves", "SumnerHeartFour"}:
+                suffix, name = {
+                    "SumnerFewLeaves": ("R1.H1", "sumnerFewLeavesSolution"),
+                    "SumnerHeartFour": ("R1.H3.R1.H1", "sumnerHeartFourSolution"),
+                }[module]
+                source = upstream_source(f"proofs/{PROBLEM}.{suffix}.lean").replace(
+                    "theorem OMA.solution ", f"theorem OMA.{name} ")
             else:
                 local = SUMNER / f"{module}.lean"
                 if not local.exists():
