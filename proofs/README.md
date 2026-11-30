@@ -2,6 +2,18 @@
 
 Each file uses the target, imports and filename expected by the Left to Solve checker. The proof source and the checker verdict are paired by problem ID.
 
+## MathOverflow 511095
+
+The proposed conjecture fails for the integers with the successor function. Take the substructure of integer sequences that are eventually nonnegative. Every finite projection is surjective. The constant-one sequence has a predecessor in the substructure, while the constant-zero sequence does not. In every finite power, translation by one is an automorphism taking the all-zero tuple to the all-one tuple. No formula in that power can distinguish the two tuples. [Original conjecture](https://mathoverflow.net/questions/511095/a-model-theory-conjecture)
+
+The stock checker accepted the disproof against the statement proposed in [Left to Solve PR #118382](https://github.com/lefttosolve2/open-math-agents/pull/118382). To replay, copy the archived files into the corresponding directories at checker revision `f1b893b9d9d9d9418a568c90156b03bd99faebc4` and run `bash tools/check.sh proofs/mo-511095.lean` in the pinned environment. [Statement](statements/mo-511095.lean) · [Disproof](mo-511095.lean) · [Verdict](verdicts/mo-511095.json)
+
+## MathOverflow 291959
+
+The Lean proof shows that minimizing the Huber loss and minimizing the proposed quadratic program give exactly the same set of fitted vectors. It covers both the unregularized problem and every nonnegative ℓ¹ regularization weight. For a residual `r`, take `p = min |r| γ` and `q = |r| - p`. This pair attains the coordinatewise minimum. Splitting a fitted vector into its positive and negative parts attains its ℓ¹ penalty. The scalar quadratic representation of Huber loss is classical. [Original question](https://mathoverflow.net/questions/291959/solve-hubers-m-estimation-using-quadratic-programming) · [CVX implementation](https://github.com/cvxr/CVX/blob/master/doc/cvx_usrguide.tex)
+
+The checker used the statement proposed in [Left to Solve PR #162005](https://github.com/lefttosolve2/open-math-agents/pull/162005). To reproduce the local verdict, start from checker revision `f1b893b9d9d9d9418a568c90156b03bd99faebc4`, copy the archived statement into `statements/` and the proof into `proofs/`, and run `bash tools/check.sh proofs/mo-291959.lean` in the pinned environment. [Statement](statements/mo-291959.lean) · [Proof](mo-291959.lean) · [Verdict](verdicts/mo-291959.json)
+
 ## MathOverflow 194573
 
 There is a finite almost simple group with an element of order three that normalizes no nontrivial 2-subgroup. Take the group of determinant-one matrices of size two over the field of eight elements. Its center is trivial, so simplicity of the projective group gives simplicity of the matrix group.
