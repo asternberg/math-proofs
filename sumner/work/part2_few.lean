@@ -379,6 +379,7 @@ theorem restricted_degree {V : Type} [Fintype V] [DecidableEq V]
   rw [← Finset.card_map i, h]
   exact Finset.le_card_sdiff _ _
 
+set_option linter.style.existsImplication false in
 /-- An oriented tree with at least two non-leaves embeds whenever the
 tournament has fewer exceptional vertices than the tree has leaves. -/
 theorem embeds_of_few_exceptions {n : ℕ} {W V : Type} [Fintype W] [DecidableEq W]
@@ -557,5 +558,45 @@ theorem embeds_of_few_exceptions {n : ℕ} {W V : Type} [Fintype W] [DecidableEq
       exact ((hplaces ⟨y, hy⟩).2 (h ▸ usedMem ⟨x, hx⟩)).elim
     · simp only [g, hx, hy] at h
       exact congrArg Subtype.val (hfc h)
+
+def H1 : Prop :=
+  ∀ (n : ℕ) {W : Type} [Fintype W] [DecidableEq W] (D : Digraph W) [DecidableRel D.Adj],
+    Fintype.card W = n → IsOrientedTree D →
+    let L := Finset.univ.filter (fun w : W =>
+      (Finset.univ.filter (fun z : W => D.Adj w z ∨ D.Adj z w)).card = 1)
+    2 ≤ n - L.card →
+    ∀ {V : Type} [Fintype V] [DecidableEq V] (G : Digraph V) [DecidableRel G.Adj],
+      Fintype.card V = 2 * n - 2 → G.IsTournament →
+      let B := Finset.univ.filter (fun v : V =>
+      (Finset.univ.filter (fun u : V => G.Adj v u)).card ≠ n - 2 ∧
+      (Finset.univ.filter (fun u : V => G.Adj v u)).card ≠ n - 1)
+      B.card < L.card → Embeds D G
+
+theorem few_branch : H1 := by
+  intro n W _ _ D _ hW hT L hi V _ _ G _ hV hG B hb
+  classical
+  obtain ⟨T, hT, hO⟩ := hT
+  have hdeg (w : W) : T.degree w =
+      (Finset.univ.filter (fun z : W => D.Adj w z ∨ D.Adj z w)).card := by
+    rw [← SimpleGraph.card_neighborFinset_eq_degree]
+    congr 1
+    ext z
+    simp only [SimpleGraph.mem_neighborFinset, Finset.mem_filter, Finset.mem_univ, true_and]
+    exact ⟨adj_or_rev_orient hO, fun h => h.elim (hO.1 w z) (fun hz => (hO.1 z w hz).symm)⟩
+  have hleaves : Fintype.card {w : W // T.degree w = 1} =
+      (Finset.univ.filter (fun w : W =>
+        (Finset.univ.filter (fun z : W => D.Adj w z ∨ D.Adj z w)).card = 1)).card := by
+    rw [Fintype.card_subtype]
+    simp only [hdeg]
+  have hcore : 1 < Fintype.card {w : W // T.degree w ≠ 1} := by
+    rw [Fintype.card_subtype_compl, hW, hleaves]
+    change 1 < n - L.card
+    exact (show 1 < 2 by decide).trans_le hi
+  have hbad : ((Finset.univ.filter (fun v : V =>
+      (Finset.univ.filter (fun u : V => G.Adj v u)).card ≠ n - 2 ∧
+      (Finset.univ.filter (fun u : V => G.Adj v u)).card ≠ n - 1))).card < Fintype.card {w : W // T.degree w = 1} := by
+    rw [hleaves]
+    exact hb
+  exact embeds_of_few_exceptions D T hT hO hW hcore G hG hV hbad
 
 end SumnerFewExc
