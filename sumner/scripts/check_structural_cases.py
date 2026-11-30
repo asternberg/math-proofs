@@ -17,6 +17,7 @@ FORMAL_REVISION = "9097e2f90e66d2f6244209cb1c07f7120d17ec53"
 THEOREMS = {
     "SumnerFrontier": "SumnerFrontier.frontier_iff_sumner",
     "SignedRowColoring": "SumnerSignedRow.embeds_of_signed_row_coloring_pinned",
+    "OrderTwelve": "SumnerOrderTwelve.sumner_through_twelve",
     "SumnerThroughEleven": "SumnerOrderEleven.sumner_through_eleven",
     "AlmostDominantCut": "SumnerAlmostDominant.embeds_of_matching_cut",
     "ReserveCut": "SumnerReserveCut.cut_lower_bound",
