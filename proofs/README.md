@@ -2,6 +2,12 @@
 
 Each file uses the target, imports and filename expected by the Left to Solve checker. The proof source and the checker verdict are paired by problem ID.
 
+## MathOverflow 512682
+
+Oisin Robinson reported that the integer calculation gives nontrivial first cohomology, correcting his rational calculation. The Lean disproof supplies an explicit integral cocycle for the five-dimensional unit lattice in the proposed statement. Half the displacement of `(0, −1, 0, 0, −1)` gives an odd last coordinate at a reflection. Every integral coboundary gives an even last coordinate there. [Robinson’s earlier answer](https://mathoverflow.net/a/512736) · [Statement PR #161219](https://github.com/lefttosolve2/open-math-agents/pull/161219)
+
+Replay with checker revision `f1b893b9d9d9d9418a568c90156b03bd99faebc4`, the archived statement in `statements/`, and `bash tools/check.sh proofs/mo-512682.lean`. [Statement](statements/mo-512682.lean) · [Disproof](mo-512682.lean) · [Verdict](verdicts/mo-512682.json)
+
 ## MathOverflow 50922
 
 The four-part classification covers the exceptional fibers and every remaining rational point of Ramsden’s surface. For the generic fiber, factoring the conic equation gives the parameter `t = D − b²C`. Squaring the two lift coordinates recovers the surface equation and the original projection. The rational-square tests use Mathlib’s exact rational square root. [Original question](https://mathoverflow.net/questions/50922/the-surface-x2-y2-1-x2-y2-z2) · [Statement PR #157315](https://github.com/lefttosolve2/open-math-agents/pull/157315)
