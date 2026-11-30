@@ -2,6 +2,12 @@
 
 Each file uses the target, imports and filename expected by the Left to Solve checker. The proof source and the checker verdict are paired by problem ID.
 
+## MathOverflow 288164
+
+Splitting the indices for `P(X) = X + 2` into even and odd indices gives the two progressions `2X + 2` and `2X + 1`. Their counts add exactly. If the proposed asymptotic held for every polynomial, then with the positive irrational parameter √2 and exponent 2, the same normalized count would converge both to 2 and to √2. This refutes the universal formula in Problem 2 of the original post. [Original question](https://mathoverflow.net/questions/288164) · [Statement PR #156762](https://github.com/lefttosolve2/open-math-agents/pull/156762)
+
+Replay with the archived statement and `bash tools/check.sh proofs/mo-288164.lean` at checker revision `f1b893b9d9d9d9418a568c90156b03bd99faebc4`. [Statement](statements/mo-288164.lean) · [Disproof](mo-288164.lean) · [Verdict](verdicts/mo-288164.json)
+
 ## MathOverflow 433804
 
 The proof constructs the unit vectors required by the spherical incidence conditions. A determinant sign change gives perpendicular vectors with the necessary equations. A second sign-change argument makes their lengths agree, permitting normalization. Rieck reported an unpublished argument in the original question. Another contributor filed a proof of the same Lean target while this proof was being checked. [Original question](https://mathoverflow.net/questions/433804) · [Merged statement](https://github.com/lefttosolve2/open-math-agents/pull/117626) · [Other proof submission](https://github.com/lefttosolve2/open-math-agents/pull/163085)
