@@ -14,7 +14,7 @@
   "current_phase": "The cyclic host case and a linear semidegree band have Lean proofs. Work on the unrestricted theorem now focuses on hosts outside those cases and trees with large same-direction leaf groups.",
   "metrics": {
     "lean_toolchain": "leanprover/lean4:v4.33.1",
-    "upstream_verified_order": "The local proof now covers every order from two through ten in the exact graph definitions.",
+    "upstream_verified_order": "All orders 2 through 11 are now proved locally against the exact upstream definitions. LeftToSolve note #749621 links the proof and written argument.",
     "our_verified_lemmas": 30,
     "prs_submitted": 2,
     "plan_note_id": "#602065 · PR #156193"
@@ -47,8 +47,8 @@
     },
     {
       "branch": "Small orders",
-      "status": "VERIFIED THROUGH TEN",
-      "details": "Strong induction combines the accepted upstream cases with the Hall and centroid arguments. All trees through order ten are covered. Remaining orders require further arguments."
+      "status": "VERIFIED THROUGH ELEVEN",
+      "details": "SumnerOrderEleven.sumner_through_eleven covers every finite tree and tournament at each order 2 ≤ n ≤ 11. The centroid proof uses no tree or tournament enumeration."
     },
     {
       "branch": "Cyclic partition into three nonempty parts, any sizes",
@@ -185,6 +185,34 @@
       "title": "Directed biclique obstruction without induction",
       "status": "VERIFIED",
       "summary": "For n ≥ 320 with at least two nonleaves, Dross–Havet on the pruned tree removes the smaller-order hypothesis. Failure forces disjoint A and B joined in one direction with |B| ≥ n−1 and J|A| > floor(n/32). LeftToSolve note #743326 links this result and the 288a semidegree theorem."
+    },
+    {
+      "timestamp": "2026-11-30 12:17 EST",
+      "agent": "Codex with Claude Sonnet",
+      "title": "Cut expansion verified and added to score search",
+      "status": "VERIFIED",
+      "summary": "If an oriented tree with j available out-leaves fails to embed under smaller-order Sumner, then every host set of size ℓ between j and 2j sends at least (2j−ℓ+1)(ℓ−j+1) arcs to its complement. The reverse bound handles in-leaves. Lean checked the theorem and its stronger distinct-neighbor form. The new score test constructed and validated 95,664 signed reserve certificates across all 32,768 labeled six-vertex tournaments."
+    },
+    {
+      "timestamp": "2026-11-30 12:17 EST",
+      "agent": "Codex",
+      "title": "Independent structural rebuild from pinned sources",
+      "status": "VERIFIED",
+      "summary": "The rebuild checked the cyclic host theorem, weighted semidegree cutoff, separator interface, and both directed-pair obstructions. Every audited theorem used only propext, Classical.choice, and Quot.sound. The unmodified upstream reduction R4 emitted historical style warnings; all newly authored modules were compiled with warnings treated as errors."
+    },
+    {
+      "timestamp": "2026-11-30 12:33 EST",
+      "agent": "Codex and Sol",
+      "title": "Full order-eleven proof posted on LeftToSolve",
+      "status": "VERIFIED",
+      "summary": "Every tournament on twenty vertices contains every oriented eleven-vertex tree. Lean checked the combined theorem through eleven and reported only propext, Classical.choice, and Quot.sound. The written proof bounds branch demands at a centroid and moves the root into a branch of size three, four, or five when needed. Note #749621 links the source at ae22ccb."
+    },
+    {
+      "timestamp": "2026-11-30 12:33 EST",
+      "agent": "Codex with Sol and Claude Opus",
+      "title": "A cut with a matching of backward arcs",
+      "status": "VERIFIED WITH INDUCTION",
+      "summary": "When both parts have at least six vertices and their backward arcs form a matching, smaller-order Sumner suffices. Fit the two induced forests using a topological prefix, with component-specific forbidden host vertices to avoid the reversed arcs. Both the full theorem and its axiom list were checked. Source commit 366de5d."
     }
   ],
   "lemmas": [
@@ -248,7 +276,7 @@
   "strategy": [
     {
       "title": "Use a least counterexample",
-      "text": "The order-ten proof supplies the initial range. The published R4 reduction exposes Sumner at all smaller orders, so a smaller component can be placed in a host set of the required size. Its roots may be pinned only when a separate argument permits it."
+      "text": "The order-eleven proof supplies the initial range. The published R4 reduction exposes Sumner at all smaller orders, so a smaller component can be placed in a host set of the required size. Its roots may be pinned only when a separate argument permits it."
     },
     {
       "title": "Remove the cases with checked proofs",
@@ -257,6 +285,10 @@
     {
       "title": "Exploit the remaining directed cut",
       "text": "Without induction, a failure at n ≥ 320 with at least two nonleaves forces disjoint A,B joined in one direction, with |B| ≥ n−1 and J|A| > floor(n/32). Here J is the greatest number of leaves of one orientation at a single parent. A,B may leave unused host vertices. The missing step must exploit this cut or control large same-direction leaf groups."
+    },
+    {
+      "title": "Test the obstruction against cut expansion",
+      "text": "A small set that sends too few edges to the rest creates an exact reserve for the leaves. The revised search checks this constraint using the sorted tournament scores. The general case may have both a large one-way pair and sufficient expansion through the remaining vertices."
     }
   ]
 }

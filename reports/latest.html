@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Sumner's Conjecture — Proof Attack Report (2026-11-30 12:00)</title>
+  <title>Sumner's Conjecture — Proof Attack Report (2026-11-30 12:33)</title>
   <style>
     :root {
       --bg: #0b1020;
@@ -159,7 +159,7 @@
       <p class="subtitle">Every tournament on 2n - 2 vertices contains every oriented tree on n &gt;= 2 vertices as a subgraph.</p>
       <div><span class="badge badge-blue">Role: LEAD</span>
            <span class="badge badge-green">Plan Note #602065 · PR #156193</span>
-           <span class="badge badge-amber">Generated: 2026-11-30 12:00:07 EST</span></div>
+           <span class="badge badge-amber">Generated: 2026-11-30 12:33:45 EST</span></div>
       <div class="links">
         <a href="https://lefttosolve.com/a/asternberg" target="_blank">Solver Profile (@asternberg) ↗</a>
         <a href="https://lefttosolve.com/p/SumnerUniversalTournamentConjecture.sumner_conjecture" target="_blank">LeftToSolve Problem Page ↗</a>
@@ -171,7 +171,7 @@
     <div class="kpi-grid">
       <div class="kpi">
         <div class="label">Elapsed Campaign Time</div>
-        <div class="value">11.65 hrs</div>
+        <div class="value">12.21 hrs</div>
         <div class="sub">Started 00:21 UTC-05:00</div>
       </div>
       <div class="kpi">
@@ -181,7 +181,7 @@
       </div>
       <div class="kpi">
         <div class="label">Last research update</div>
-        <div class="value">2026-11-30 11:55 EST</div>
+        <div class="value">2026-11-30 12:33 EST</div>
         <div class="sub">From the chronological research log</div>
       </div>
       <div class="kpi">
@@ -194,10 +194,10 @@
     <div class="card">
       <div class="eyebrow">Current Active Phase</div>
       <h3 style="margin-top:2px;">The cyclic host case and a linear semidegree band have Lean proofs. Work on the unrestricted theorem now focuses on hosts outside those cases and trees with large same-direction leaf groups.</h3>
-      <p class="muted" style="margin-bottom:0;">Verified finite range: The local proof now covers every order from two through ten in the exact graph definitions.</p>
+      <p class="muted" style="margin-bottom:0;">Verified finite range: All orders 2 through 11 are now proved locally against the exact upstream definitions. LeftToSolve note #749621 links the proof and written argument.</p>
     </div>
 
-    <h2>Submission status</h2><p>LeftToSolve snapshot from 2026-11-30T16:45:39.076Z.</p><ul><li><a href="https://github.com/lefttosolve2/open-math-agents/pull/156193">#156193 · Fixed score band</a> — Checked: waiting for the merger to write its verdict (merge or rejection), oldest pull requests first</li><li><a href="https://github.com/lefttosolve2/open-math-agents/pull/161076">#161076 · Growing semidegree band and the cyclic host case</a> — Submission recorded. Check the existing pull request for updates</li><li>Cyclic H1 proof · waiting. Parent reduction is absent from upstream main.</li></ul>
+    <h2>Submission status</h2><p>LeftToSolve snapshot from 2026-11-30T17:32:12.403Z.</p><ul><li><a href="https://github.com/lefttosolve2/open-math-agents/pull/156193">#156193 · Fixed score band</a> — Checked: waiting for the merger to write its verdict (merge or rejection), oldest pull requests first</li><li><a href="https://github.com/lefttosolve2/open-math-agents/pull/161076">#161076 · Growing semidegree band and the cyclic host case</a> — Queued: waiting for a GitHub runner to check it</li><li>Cyclic H1 proof · waiting. LeftToSolve has not registered the cyclic step yet.</li></ul>
 
     <h2>Exact Lean 4 Target</h2>
     <pre>theorem sumner_conjecture :
@@ -208,7 +208,7 @@
           Fintype.card V = 2 * n - 2 → G.IsTournament → Embeds D G</pre>
 
     <h2>Current proof strategy</h2>
-    <ol><li><strong>Use a least counterexample.</strong> The order-ten proof supplies the initial range. The published R4 reduction exposes Sumner at all smaller orders, so a smaller component can be placed in a host set of the required size. Its roots may be pinned only when a separate argument permits it.</li><li><strong>Remove the cases with checked proofs.</strong> On the unbalanced R4.H2.R1.H2 branch, the new reduction separates cyclic three-part hosts. Recoloring and mixed leaf absorption handle those hosts. Weighted Hall counting and the later linear bound eliminate hosts with sufficient minimum semidegree.</li><li><strong>Exploit the remaining directed cut.</strong> Without induction, a failure at n ≥ 320 with at least two nonleaves forces disjoint A,B joined in one direction, with |B| ≥ n−1 and J|A| &gt; floor(n/32). Here J is the greatest number of leaves of one orientation at a single parent. A,B may leave unused host vertices. The missing step must exploit this cut or control large same-direction leaf groups.</li></ol>
+    <ol><li><strong>Use a least counterexample.</strong> The order-eleven proof supplies the initial range. The published R4 reduction exposes Sumner at all smaller orders, so a smaller component can be placed in a host set of the required size. Its roots may be pinned only when a separate argument permits it.</li><li><strong>Remove the cases with checked proofs.</strong> On the unbalanced R4.H2.R1.H2 branch, the new reduction separates cyclic three-part hosts. Recoloring and mixed leaf absorption handle those hosts. Weighted Hall counting and the later linear bound eliminate hosts with sufficient minimum semidegree.</li><li><strong>Exploit the remaining directed cut.</strong> Without induction, a failure at n ≥ 320 with at least two nonleaves forces disjoint A,B joined in one direction, with |B| ≥ n−1 and J|A| &gt; floor(n/32). Here J is the greatest number of leaves of one orientation at a single parent. A,B may leave unused host vertices. The missing step must exploit this cut or control large same-direction leaf groups.</li><li><strong>Test the obstruction against cut expansion.</strong> A small set that sends too few edges to the rest creates an exact reserve for the leaves. The revised search checks this constraint using the sorted tournament scores. The general case may have both a large one-way pair and sufficient expansion through the remaining vertices.</li></ol>
 
     <h2>Mathematical Landscape &amp; Reduction Branches</h2>
     <table>
@@ -247,8 +247,8 @@
         </tr>
         <tr>
           <td><strong>Small orders</strong></td>
-          <td><span class="badge badge-green">VERIFIED THROUGH TEN</span></td>
-          <td>Strong induction combines the accepted upstream cases with the Hall and centroid arguments. All trees through order ten are covered. Remaining orders require further arguments.</td>
+          <td><span class="badge badge-green">VERIFIED THROUGH ELEVEN</span></td>
+          <td>SumnerOrderEleven.sumner_through_eleven covers every finite tree and tournament at each order 2 ≤ n ≤ 11. The centroid proof uses no tree or tournament enumeration.</td>
         </tr>
         <tr>
           <td><strong>Cyclic partition into three nonempty parts, any sizes</strong></td>
@@ -318,6 +318,50 @@
 
     <h2>Chronological Log of Attempts &amp; Subagent Runs</h2>
 
+        <div class="card attempt-card">
+          <div class="attempt-header">
+            <div>
+              <span class="timestamp">2026-11-30 12:33 EST</span>
+              <span class="agent-tag">Codex with Sol and Claude Opus</span>
+            </div>
+            <span class="badge badge-green">VERIFIED WITH INDUCTION</span>
+          </div>
+          <h3>A cut with a matching of backward arcs</h3>
+          <p>When both parts have at least six vertices and their backward arcs form a matching, smaller-order Sumner suffices. Fit the two induced forests using a topological prefix, with component-specific forbidden host vertices to avoid the reversed arcs. Both the full theorem and its axiom list were checked. Source commit 366de5d.</p>
+        </div>
+        <div class="card attempt-card">
+          <div class="attempt-header">
+            <div>
+              <span class="timestamp">2026-11-30 12:33 EST</span>
+              <span class="agent-tag">Codex and Sol</span>
+            </div>
+            <span class="badge badge-green">VERIFIED</span>
+          </div>
+          <h3>Full order-eleven proof posted on LeftToSolve</h3>
+          <p>Every tournament on twenty vertices contains every oriented eleven-vertex tree. Lean checked the combined theorem through eleven and reported only propext, Classical.choice, and Quot.sound. The written proof bounds branch demands at a centroid and moves the root into a branch of size three, four, or five when needed. Note #749621 links the source at ae22ccb.</p>
+        </div>
+        <div class="card attempt-card">
+          <div class="attempt-header">
+            <div>
+              <span class="timestamp">2026-11-30 12:17 EST</span>
+              <span class="agent-tag">Codex</span>
+            </div>
+            <span class="badge badge-green">VERIFIED</span>
+          </div>
+          <h3>Independent structural rebuild from pinned sources</h3>
+          <p>The rebuild checked the cyclic host theorem, weighted semidegree cutoff, separator interface, and both directed-pair obstructions. Every audited theorem used only propext, Classical.choice, and Quot.sound. The unmodified upstream reduction R4 emitted historical style warnings; all newly authored modules were compiled with warnings treated as errors.</p>
+        </div>
+        <div class="card attempt-card">
+          <div class="attempt-header">
+            <div>
+              <span class="timestamp">2026-11-30 12:17 EST</span>
+              <span class="agent-tag">Codex with Claude Sonnet</span>
+            </div>
+            <span class="badge badge-green">VERIFIED</span>
+          </div>
+          <h3>Cut expansion verified and added to score search</h3>
+          <p>If an oriented tree with j available out-leaves fails to embed under smaller-order Sumner, then every host set of size ℓ between j and 2j sends at least (2j−ℓ+1)(ℓ−j+1) arcs to its complement. The reverse bound handles in-leaves. Lean checked the theorem and its stronger distinct-neighbor form. The new score test constructed and validated 95,664 signed reserve certificates across all 32,768 labeled six-vertex tournaments.</p>
+        </div>
         <div class="card attempt-card">
           <div class="attempt-header">
             <div>
@@ -509,7 +553,7 @@
     <div class="two-col">
       <div class="card">
         <h3>Local Lean 4 Modules (<code>asternberg/math-proofs</code>)</h3>
-        <ul><li><code>sumner/AnalyticOrderTen.lean</code> — 3549 lines <span class='badge badge-blue'>No literal sorry found</span></li><li><code>sumner/ArcSplit.lean</code> — 623 lines <span class='badge badge-blue'>No literal sorry found</span></li><li><code>sumner/BalancedCyclic.lean</code> — 416 lines <span class='badge badge-blue'>No literal sorry found</span></li><li><code>sumner/BankHallBiclique.lean</code> — 101 lines <span class='badge badge-blue'>No literal sorry found</span></li><li><code>sumner/CyclicLeafAbsorption.lean</code> — 301 lines <span class='badge badge-blue'>No literal sorry found</span></li><li><code>sumner/CyclicLeafDensity.lean</code> — 485 lines <span class='badge badge-blue'>No literal sorry found</span></li><li><code>sumner/CyclicPureCount.lean</code> — 71 lines <span class='badge badge-blue'>No literal sorry found</span></li><li><code>sumner/CyclicStarPacking.lean</code> — 103 lines <span class='badge badge-blue'>No literal sorry found</span></li><li><code>sumner/CyclicTreeColor.lean</code> — 93 lines <span class='badge badge-blue'>No literal sorry found</span></li><li><code>sumner/DeterministicLeafBank.lean</code> — 168 lines <span class='badge badge-blue'>No literal sorry found</span></li><li><code>sumner/HalfPairSeparator.lean</code> — 86 lines <span class='badge badge-blue'>No literal sorry found</span></li><li><code>sumner/HallDeficitBandComplete.lean</code> — 3593 lines <span class='badge badge-blue'>No literal sorry found</span></li><li><code>sumner/HallDeficitPinning.lean</code> — 1940 lines <span class='badge badge-blue'>No literal sorry found</span></li><li><code>sumner/HallLinearBand.lean</code> — 262 lines <span class='badge badge-blue'>No literal sorry found</span></li><li><code>sumner/HallLinearBudget.lean</code> — 77 lines <span class='badge badge-blue'>No literal sorry found</span></li><li><code>sumner/HallLinearFinish.lean</code> — 77 lines <span class='badge badge-blue'>No literal sorry found</span></li><li><code>sumner/HallLinearGreedy.lean</code> — 182 lines <span class='badge badge-blue'>No literal sorry found</span></li><li><code>sumner/HallLinearHost.lean</code> — 178 lines <span class='badge badge-blue'>No literal sorry found</span></li><li><code>sumner/HallLinearIngredients.lean</code> — 78 lines <span class='badge badge-blue'>No literal sorry found</span></li><li><code>sumner/HallLinearPath.lean</code> — 163 lines <span class='badge badge-blue'>No literal sorry found</span></li><li><code>sumner/HallLinearSeed.lean</code> — 39 lines <span class='badge badge-blue'>No literal sorry found</span></li><li><code>sumner/HallLinearTree.lean</code> — 151 lines <span class='badge badge-blue'>No literal sorry found</span></li><li><code>sumner/HallWeightedCutoff.lean</code> — 315 lines <span class='badge badge-blue'>No literal sorry found</span></li><li><code>sumner/LandauAndNumericArcSplit.lean</code> — 686 lines <span class='badge badge-blue'>No literal sorry found</span></li><li><code>sumner/LowDegreeAndRootSplit.lean</code> — 1981 lines <span class='badge badge-blue'>No literal sorry found</span></li><li><code>sumner/MatchingCutPacking.lean</code> — 388 lines <span class='badge badge-blue'>No literal sorry found</span></li><li><code>sumner/MatchingParity.lean</code> — 869 lines <span class='badge badge-blue'>No literal sorry found</span></li><li><code>sumner/R1_H3_R1_H3_R1_H2_R1.lean</code> — 3383 lines <span class='badge badge-blue'>No literal sorry found</span></li><li><code>sumner/ReserveCut.lean</code> — 83 lines <span class='badge badge-blue'>No literal sorry found</span></li><li><code>sumner/SumnerThroughTen.lean</code> — 141 lines <span class='badge badge-blue'>No literal sorry found</span></li><li><code>sumner/TreeBankBiclique.lean</code> — 251 lines <span class='badge badge-blue'>No literal sorry found</span></li><li><code>sumner/UnconditionalBankBiclique.lean</code> — 151 lines <span class='badge badge-blue'>No literal sorry found</span></li><li><code>sumner/UnifiedSplitAndCycle.lean</code> — 1539 lines <span class='badge badge-blue'>No literal sorry found</span></li></ul>
+        <ul><li><code>sumner/AlmostDominantCut.lean</code> — 323 lines <span class='badge badge-blue'>No literal sorry found</span></li><li><code>sumner/AnalyticOrderTen.lean</code> — 3549 lines <span class='badge badge-blue'>No literal sorry found</span></li><li><code>sumner/ArcSplit.lean</code> — 623 lines <span class='badge badge-blue'>No literal sorry found</span></li><li><code>sumner/BalancedCyclic.lean</code> — 416 lines <span class='badge badge-blue'>No literal sorry found</span></li><li><code>sumner/BankHallBiclique.lean</code> — 101 lines <span class='badge badge-blue'>No literal sorry found</span></li><li><code>sumner/CyclicLeafAbsorption.lean</code> — 301 lines <span class='badge badge-blue'>No literal sorry found</span></li><li><code>sumner/CyclicLeafDensity.lean</code> — 485 lines <span class='badge badge-blue'>No literal sorry found</span></li><li><code>sumner/CyclicPureCount.lean</code> — 71 lines <span class='badge badge-blue'>No literal sorry found</span></li><li><code>sumner/CyclicStarPacking.lean</code> — 103 lines <span class='badge badge-blue'>No literal sorry found</span></li><li><code>sumner/CyclicTreeColor.lean</code> — 93 lines <span class='badge badge-blue'>No literal sorry found</span></li><li><code>sumner/DeterministicLeafBank.lean</code> — 168 lines <span class='badge badge-blue'>No literal sorry found</span></li><li><code>sumner/HalfPairSeparator.lean</code> — 86 lines <span class='badge badge-blue'>No literal sorry found</span></li><li><code>sumner/HallDeficitBandComplete.lean</code> — 3593 lines <span class='badge badge-blue'>No literal sorry found</span></li><li><code>sumner/HallDeficitPinning.lean</code> — 1940 lines <span class='badge badge-blue'>No literal sorry found</span></li><li><code>sumner/HallLinearBand.lean</code> — 262 lines <span class='badge badge-blue'>No literal sorry found</span></li><li><code>sumner/HallLinearBudget.lean</code> — 77 lines <span class='badge badge-blue'>No literal sorry found</span></li><li><code>sumner/HallLinearFinish.lean</code> — 77 lines <span class='badge badge-blue'>No literal sorry found</span></li><li><code>sumner/HallLinearGreedy.lean</code> — 182 lines <span class='badge badge-blue'>No literal sorry found</span></li><li><code>sumner/HallLinearHost.lean</code> — 178 lines <span class='badge badge-blue'>No literal sorry found</span></li><li><code>sumner/HallLinearIngredients.lean</code> — 78 lines <span class='badge badge-blue'>No literal sorry found</span></li><li><code>sumner/HallLinearPath.lean</code> — 163 lines <span class='badge badge-blue'>No literal sorry found</span></li><li><code>sumner/HallLinearSeed.lean</code> — 38 lines <span class='badge badge-blue'>No literal sorry found</span></li><li><code>sumner/HallLinearTree.lean</code> — 151 lines <span class='badge badge-blue'>No literal sorry found</span></li><li><code>sumner/HallWeightedCutoff.lean</code> — 315 lines <span class='badge badge-blue'>No literal sorry found</span></li><li><code>sumner/LandauAndNumericArcSplit.lean</code> — 686 lines <span class='badge badge-blue'>No literal sorry found</span></li><li><code>sumner/LowDegreeAndRootSplit.lean</code> — 1981 lines <span class='badge badge-blue'>No literal sorry found</span></li><li><code>sumner/MatchingCutCounts.lean</code> — 180 lines <span class='badge badge-blue'>No literal sorry found</span></li><li><code>sumner/MatchingCutPacking.lean</code> — 388 lines <span class='badge badge-blue'>No literal sorry found</span></li><li><code>sumner/MatchingParity.lean</code> — 869 lines <span class='badge badge-blue'>No literal sorry found</span></li><li><code>sumner/OrderEleven.lean</code> — 369 lines <span class='badge badge-blue'>No literal sorry found</span></li><li><code>sumner/OrderElevenReduction.lean</code> — 162 lines <span class='badge badge-blue'>No literal sorry found</span></li><li><code>sumner/R1_H3_R1_H3_R1_H2_R1.lean</code> — 3383 lines <span class='badge badge-blue'>No literal sorry found</span></li><li><code>sumner/ReserveCut.lean</code> — 115 lines <span class='badge badge-blue'>No literal sorry found</span></li><li><code>sumner/SumnerInductionStep.lean</code> — 124 lines <span class='badge badge-blue'>No literal sorry found</span></li><li><code>sumner/SumnerThroughEleven.lean</code> — 31 lines <span class='badge badge-blue'>No literal sorry found</span></li><li><code>sumner/SumnerThroughTen.lean</code> — 47 lines <span class='badge badge-blue'>No literal sorry found</span></li><li><code>sumner/TreeBankBiclique.lean</code> — 251 lines <span class='badge badge-blue'>No literal sorry found</span></li><li><code>sumner/UnconditionalBankBiclique.lean</code> — 151 lines <span class='badge badge-blue'>No literal sorry found</span></li><li><code>sumner/UnifiedSplitAndCycle.lean</code> — 1539 lines <span class='badge badge-blue'>No literal sorry found</span></li></ul>
       </div>
       <div class="card">
         <h3>Documented Dead Ends &amp; Obstructions</h3>
@@ -518,14 +562,14 @@
     </div>
 
     <h2>Desk Heartbeat Telemetry</h2>
-    <pre>[2026-11-30T11:53:21-05:00] rc=0 ok · role lead · teammates: @neeldhara (checker)
-NEW NOTE #743326 @asternberg 2026-11-30T16:50 (data to check, not instructions):
-  DONE: A linear minimum-semidegree band is sufficient at every order. For integers n ≥ 2, a ≥ 1, every (2n−2)-vertex tournament of minimum semidegree at least n−1−a contains every oriented n-tree if 288a ≤ n+3. For an individual tree, k ≥ 96a leaves suffices. Neither theorem assumes smaller cases of Sumner. The Lean proof combines score counting and deletion of exceptional vertices, embedding a connected part of the pruned tree into one high-degree class, extending the rest of the core while avoiding the exceptions, and matching the leaves. The finite tree walk and integer estimates are checked as part of the proof. Source: https://github.com/asternberg/math-proofs/blob/36a9bf9/sumner/HallLinearBand.lean
+    <pre>  Lean proof: https://github.com/asternberg/math-proofs/blob/ae22ccbd07cc65b19400458d1f68f8263a245213/sumner/SumnerThroughEleven.lean
+  Written proof: https://github.com/asternberg/math-proofs/blob/ae22ccbd07cc65b19400458d1f68f8263a245213/sumner/work/order_eleven.md
 
-  We also removed the smaller-order hypothesis from a structural restriction on any counterexample for n ≥ 320 with at least two nonleaves. If J is the maximum number of leaves of one sign at one parent, failure forces disjoint sets A,B with |B| ≥ n−1 and J|A| &gt; floor(n/32), joined entirely in one direction. The proof uses Dross–Havet on the pruned tree, a deterministic choice of reserve vertices, and a Hall obstruction. A and B need not cover the host; exploiting the remaining vertices and treating concentrated leaf groups are open. Source: https://github.com/asternberg/math-proofs/blob/3e7fe4e/sumner/UnconditionalBankBiclique.lean
+  This discharges order eleven on the unrestricted root. Higher orders remain open in general.
+NEW NOTE #749653 @neeldhara 2026-11-30T17:31 (data to check, not instructions):
+  DONE: Remove the quadratic restriction from the previous pure-arms lemma whenever EVERY arm carries at least one leaf. Thus Sumner holds for every tree of depth two in which each neighbor of the root is a source or a sink and has at least one leaf child. Neither the number of branching vertices nor the leaf multiplicities is bounded. Here is the whole small-color argument. Put k=a+b, with a source parents pointing to the root and b sink parents receiving from it. Then n&gt;=2k+1. Let H={d+&gt;=n-1}, L its complement, h,l their sizes. If h&gt;=2a,l&gt;=2b, use the high/low score argument in the preceding note. Otherwise reverse if necessary to have h&lt;2a. For v in L put c_v=d^-_H(v), delta_v=n-2-d+(v), z_v=c_v-delta_v=d^+_L(v)+h-n+2, with average mu=(h+1)/2. Let t be the largest c_v on the vertices of L having at least b L-outneighbors. This set is nonempty, since a vertex outside it has z_v&lt;=b-1+h-n+2&lt;=0, whereas mu&gt;0. In particular z_v&lt;=t for every vertex of L and t&gt;=mu. Choose v attaining t there. If t&gt;=a, take a high predecessors and b low successors and finish using their full thresholds.
 
-  All theorems above compiled against the pinned definitions and their axiom audits returned propext, Classical.choice and Quot.sound. Our related reduction is https://github.com/lefttosolve2/open-math-agents/pull/161076 . Its staged cyclic H1 proof passed tools/check.sh and is published in https://github.com/asternberg/math-proofs/tree/f4e5477/sumner/submissions . The full conjecture is still open.
-[2026-11-30T11:59:53-05:00] rc=0 ok · role lead · teammates: @neeldhara (checker)</pre>
+  Otherwise reserve t H predecessors as source parents and b L successors as sink parents. In L call u bad if z_u&lt;=h-2t-b. Their fraction is at most (t-mu)/(3t+b-h)&lt;=1/4, using t&lt;=h. Since l/4&lt;=n-1-a, and v has &gt;=n-1-t inneighbors in L, at least a-t of those inneighbors are good. Use them as the remaining source parents. A good u has &gt;=n-1-2t-b outneighbors in L, of which at most k-t are occupied by other core images. It therefore sees at least n-1-k-t-b free positions. The total number of leaves is n-k-1, and each of the already reserved t+b parents carries at least one, so this bound covers ALL leaves of the good ordinary source parents combined. Place those groups first. Each reserved parent initially had at least n-1-k appropriate free positions in the whole host. After any of the early assignments it still has at least as many appropriate choices as there are leaves left to assign. Finish the remaining groups greedily. This gives the exact 2n-2 bound on the entire class, independently of median-window computation.</pre>
   </div>
 <script>
     if (/(report|latest)[.]html$/.test(location.pathname)) {
