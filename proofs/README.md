@@ -2,6 +2,18 @@
 
 Each file uses the target, imports and filename expected by the Left to Solve checker. The proof source and the checker verdict are paired by problem ID.
 
+## OEIS A090496
+
+The prime 157 occurs as the quotient at both indices 4,789 and 8,557. Their difference is 3,768, which is not divisible by the proposed period 12,246. The certificate uses Faulhaber’s formula, von Staudt–Clausen and binary modular exponentiation adapted from the A114785 reduction proof. Bernd Kellner had already identified the two underlying irregular pairs for 157. [OEIS entry](https://oeis.org/A090496) · [Kellner’s paper](https://arxiv.org/abs/math/0410297) · [Donor reduction step](https://github.com/lefttosolve2/open-math-agents/blob/f1b893b9d9d9d9418a568c90156b03bd99faebc4/proofs/oeis-a114785.R1.H1.lean)
+
+The stock checker accepted the disproof of the full statement proposed in [PR #120341](https://github.com/lefttosolve2/open-math-agents/pull/120341). Replay at checker revision `f1b893b9d9d9d9418a568c90156b03bd99faebc4` with the archived statement and `bash tools/check.sh proofs/oeis-a090496.lean`. [Statement](statements/oeis-a090496.lean) · [Disproof](oeis-a090496.lean) · [Verdict](verdicts/oeis-a090496.json)
+
+## MathOverflow 370588
+
+In type A₂, the path with labels (0, 2, 1) generates the four saturated chains and includes a nonsimple root. Computing the six lifted braid words gives two terms at (0, 0, 2) with opposite signs. They cancel in the tensor sum, leaving exactly one copy of each chain. The certificate checks the generating-path predicate and exhausts the finite set of label triples. [Original question](https://mathoverflow.net/questions/370588) · [Statement PR #153355](https://github.com/lefttosolve2/open-math-agents/pull/153355)
+
+Replay at checker revision `f1b893b9d9d9d9418a568c90156b03bd99faebc4` with the archived statement and `bash tools/check.sh proofs/mo-370588.lean`. [Statement](statements/mo-370588.lean) · [Proof](mo-370588.lean) · [Verdict](verdicts/mo-370588.json)
+
 ## OEIS A330745
 
 This certificate formalizes J. Lowell’s 2021 counterexample. The 64th term of A019505 has 63,360 divisors. A smaller integer has 64,512, excluding that term from the highly composite numbers. Lean checks the recurrence and both divisor counts. The proposed A330745 statement uses this comparison between the sequences before primorial deflation. [Lowell’s observation in A019505](https://oeis.org/A019505) · [A330745](https://oeis.org/A330745) · [Statement PR #121400](https://github.com/lefttosolve2/open-math-agents/pull/121400)
