@@ -2,6 +2,12 @@
 
 Each file uses the target, imports and filename expected by the Left to Solve checker. The proof source and the checker verdict are paired by problem ID.
 
+## OEIS A351627
+
+The registered conjecture says every quotient between successive terms of A133411 is prime. This Lean disproof transfers a prime-support compression lemma from the ongoing A133411 work. Assuming universal primality forces the sequence through a finite set of possible exponent profiles. At the final state every candidate prime extension is dominated by a smaller integer with at least as many divisors. Positive record certificates resolve the branches where more than one prime extension survives. [Original conjecture](https://oeis.org/A351627) · [Donor proof and attribution](https://github.com/lefttosolve2/open-math-agents/pull/121157)
+
+The official local checker accepted the negation of universal primality, with only `propext`, `Classical.choice`, and `Quot.sound`. The separate computational witness identifies the first composite quotient at tabulated index 1,374. To replay the exact stock run, use checker revision `8dd61ff2f9db594fab2f88716f637824ea06d46d`, its pinned formal-conjectures revision, and run `bash tools/check.sh proofs/oeis-a351627.lean`. [Statement](statements/oeis-a351627.lean) · [Disproof](oeis-a351627.lean) · [Verdict](verdicts/oeis-a351627.json) · [Computational witness and reproduction](../computations/oeis-a351627/README.md)
+
 ## MathOverflow 156871
 
 For the two-dimensional 3-adic representation of the dihedral group of order six, the reduction of any invariant lattice in `n` copies admits at most `n` independent simple subrepresentations. The obstruction comes from reducing the rotation minus the identity modulo three and lifting vectors in its kernel. The coordinate-lifting argument adapts two proved steps from work on the weak Birch and Swinnerton-Dyer conjecture. [Original question](https://mathoverflow.net/questions/156871) · [Coordinate reduction](https://github.com/lefttosolve2/open-math-agents/pull/136187) · [Scalar divisibility](https://github.com/lefttosolve2/open-math-agents/pull/120070)

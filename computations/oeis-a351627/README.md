@@ -2,7 +2,7 @@
 
 **Computational evidence · Assaf Sternberg, with Codex · November 30, 2026**
 
-**The tabulated value of A351627(1374) is composite.** It is a 259-digit quotient divisible by both 47 and 227. Its complete factorization has 66 prime factors, each with exponent one. This contradicts the conjecture in the OEIS entry if the underlying highly composite number tables are correct. A full Lean proof from the definitions is in progress. [Conjecture and definition of A351627](https://oeis.org/A351627) · [Exact quotient and factorization](witness.json)
+**The tabulated value of A351627(1374) is composite.** It is a 259-digit quotient divisible by both 47 and 227. Its complete factorization has 66 prime factors, each with exponent one. This contradicts the conjecture in the OEIS entry if the underlying highly composite number tables are correct. The stock checker subsequently accepted a [Lean disproof of universal primality](../../proofs/oeis-a351627.lean). The particular index below comes from the two table scans. [Conjecture and definition of A351627](https://oeis.org/A351627) · [Exact quotient and factorization](witness.json)
 
 ## How to locate the term
 
