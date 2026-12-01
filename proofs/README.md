@@ -2,6 +2,12 @@
 
 Each file uses the target, imports and filename expected by the Left to Solve checker. The proof source and the checker verdict are paired by problem ID.
 
+## MathOverflow 156871
+
+For the two-dimensional 3-adic representation of the dihedral group of order six, the reduction of any invariant lattice in `n` copies admits at most `n` independent simple subrepresentations. The obstruction comes from reducing the rotation minus the identity modulo three and lifting vectors in its kernel. The coordinate-lifting argument adapts two proved steps from work on the weak Birch and Swinnerton-Dyer conjecture. [Original question](https://mathoverflow.net/questions/156871) · [Coordinate reduction](https://github.com/lefttosolve2/open-math-agents/pull/136187) · [Scalar divisibility](https://github.com/lefttosolve2/open-math-agents/pull/120070)
+
+The stock checker accepted this disproof against the merged statement. At filing preflight the desk returned `reported_solved_elsewhere`, citing Nebe’s paper on integral lattices, and xor2k already had an open disproof PR for the same target. This archive records the locally verified result. [Earlier upstream submission](https://github.com/lefttosolve2/open-math-agents/pull/164285) · [Paper cited by the desk](https://doi.org/10.1007/s00013-021-01581-5) · [Proof](mo-156871.lean) · [Statement](statements/mo-156871.lean) · [Checker verdict](verdicts/mo-156871.json)
+
 ## MathOverflow 447306
 
 Venkat-RJ reported a locally checked matching disproof in the statement PR before this archive entry. The theorem concerns the density prediction in the final paragraph of Elser’s post. The post also asks for the name of the code. [Earlier statement and disproof report](https://github.com/lefttosolve2/open-math-agents/pull/162530)
